@@ -20,6 +20,7 @@ const fragmentSource = `
   uniform vec2 u_origin;
   uniform vec2 u_extent;
   uniform float u_time;
+  uniform vec3 u_pointer;
 
   float greenLight(vec3 color) {
     return max(0.0, color.g - (color.r + color.b) * 0.5);
@@ -41,6 +42,12 @@ const fragmentSource = `
         + 0.008 * sin(u_time * 0.71 + uv.x * 15.0 + uv.y * 10.0),
       0.010 * sin(u_time * 0.31 + uv.x * 9.0 - uv.y * 5.0)
     );
+    vec2 cursorDistance = v_uv - u_pointer.xy;
+    float touch = exp(-cursorDistance.x * cursorDistance.x * 18.0
+      - cursorDistance.y * cursorDistance.y * 9.0) * u_pointer.z;
+    drift.x += ((u_pointer.x - 0.5) * 0.085
+      + sin(uv.y * 17.0 - u_time * 0.65) * 0.008) * touch;
+    drift.y += (u_pointer.y - 0.4) * 0.025 * touch;
     vec3 still = texture2D(u_photo, uv).rgb;
     vec3 moving = texture2D(u_photo, uv + drift).rgb;
     float green = max(greenLight(still), greenLight(moving));
@@ -122,6 +129,7 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const origin = gl.getUniformLocation(program, "u_origin");
   const extent = gl.getUniformLocation(program, "u_extent");
   const time = gl.getUniformLocation(program, "u_time");
+  const cursor = gl.getUniformLocation(program, "u_pointer");
   const clear = () => gl.clear(gl.COLOR_BUFFER_BIT);
 
   return {
@@ -141,8 +149,9 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       gl.uniform2f(extent, extentX, extentY);
       return true;
     },
-    draw(seconds: number) {
+    draw(seconds: number, pointer: { x: number; y: number; strength: number }) {
       gl.uniform1f(time, seconds);
+      gl.uniform3f(cursor, pointer.x, pointer.y, pointer.strength);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     clear,
@@ -162,11 +171,16 @@ export function initNightMotion(figure: HTMLElement): () => void {
   let frame = 0;
   let lastDraw = 0;
   let seconds = 0;
+  const pointer = { x: 0.5, y: 0.3, strength: 0 };
+  const targetPointer = { x: 0.5, y: 0.3, strength: 0 };
 
   const render = (now: number) => {
     if (now - lastDraw >= 1000 / 30) {
       seconds += Math.min((now - lastDraw) / 1000, 0.07);
-      renderer?.draw(seconds);
+      pointer.x += (targetPointer.x - pointer.x) * 0.12;
+      pointer.y += (targetPointer.y - pointer.y) * 0.12;
+      pointer.strength += (targetPointer.strength - pointer.strength) * 0.10;
+      renderer?.draw(seconds, pointer);
       lastDraw = now;
     }
     frame = requestAnimationFrame(render);
@@ -182,7 +196,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
       renderer = createRenderer(canvas, image);
     }
     if (!renderer?.resize()) return;
-    renderer.draw(seconds);
+    renderer.draw(seconds, pointer);
     figure.setAttribute("data-motion-ready", "");
     lastDraw = performance.now();
     frame = requestAnimationFrame(render);
@@ -191,6 +205,20 @@ export function initNightMotion(figure: HTMLElement): () => void {
     cancelAnimationFrame(frame);
     renderer = undefined;
     figure.removeAttribute("data-motion-ready");
+  };
+  const resetPointer = () => { targetPointer.strength = 0; };
+  const onPointer = (event: PointerEvent) => {
+    const bounds = image.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    if (x < 0 || x > 1 || y < 0 || y > 1) {
+      resetPointer();
+      return;
+    }
+    targetPointer.x = x;
+    targetPointer.y = y;
+    targetPointer.strength = 1;
   };
 
   const intersection = new IntersectionObserver(([entry]) => {
@@ -206,6 +234,8 @@ export function initNightMotion(figure: HTMLElement): () => void {
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", sync);
   canvas.addEventListener("webglcontextlost", onContextLost);
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  document.documentElement.addEventListener("pointerleave", resetPointer);
 
   return () => {
     cancelAnimationFrame(frame);
@@ -216,6 +246,8 @@ export function initNightMotion(figure: HTMLElement): () => void {
     document.removeEventListener("visibilitychange", sync);
     motion.removeEventListener("change", sync);
     canvas.removeEventListener("webglcontextlost", onContextLost);
+    window.removeEventListener("pointermove", onPointer);
+    document.documentElement.removeEventListener("pointerleave", resetPointer);
     renderer?.clear();
     renderer?.dispose();
     figure.removeAttribute("data-motion-ready");

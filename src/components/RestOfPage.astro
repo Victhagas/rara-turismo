@@ -1,12 +1,14 @@
 ---
+import TripBrief from "./TripBrief.astro";
 interface Props {
   whatsapp: string;
   base: string;
   footer?: boolean;
   review?: boolean;
+  night?: boolean;
 }
 
-const { whatsapp, base, footer = false, review = false } = Astro.props;
+const { whatsapp, base, footer = false, review = false, night = false } = Astro.props;
 const contact = (href: string) => review ? { "aria-disabled": "true" } : { href };
 const address = "R. Prudente de Morais, 1378 — Ipanema, Rio de Janeiro — RJ, 22041-040";
 const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`Rara Turismo, ${address}`)}&output=embed`;
@@ -51,12 +53,10 @@ const questions = [
       <p class="eyebrow">Serviços</p>
       <h2 id="services-title">Como a gente pode ajudar na sua viagem</h2>
       <ol class="service-list">
-        {services.map(([name, description], index) => (
+        {services.map(([name, description]) => (
           <li>
-            <span class="service-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
             <h3>{name}</h3>
             <p>{description}</p>
-            <span class="service-arrow" aria-hidden="true">→</span>
           </li>
         ))}
       </ol>
@@ -65,7 +65,7 @@ const questions = [
     <section class="planning" aria-labelledby="planning-title">
       <div class="section-shell planning-inner">
         <figure class="planning-image">
-          <img src={`${base}images/tulipas.webp`} alt="Mulher de casaco caminhando em um campo de tulipas" width="900" height="1597" loading="lazy" decoding="async" />
+          <img src={`${base}images/${night ? "bangkok" : "tulipas"}.webp`} alt={night ? "Wat Arun ao entardecer em Bangkok" : "Mulher de casaco caminhando em um campo de tulipas"} width="900" height="1597" loading="lazy" decoding="async" />
         </figure>
         <div class="planning-copy">
           <p class="eyebrow">Planejamento</p>
@@ -76,6 +76,8 @@ const questions = [
         </div>
       </div>
     </section>
+
+    <TripBrief {review} />
 
     <section class="section-shell faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Perguntas frequentes</h2>
@@ -101,7 +103,7 @@ const questions = [
           <div><dt>Segunda a sábado</dt><dd>9h às 18h</dd></div>
           <div><dt>Domingo</dt><dd>9h às 16h</dd></div>
         </dl>
-        <a class="location-link" href={mapLink}>Abrir no Google Maps <span aria-hidden="true">→</span></a>
+        <a class="location-link" href={mapLink}>Abrir no Google Maps</a>
       </div>
       <iframe src={mapEmbed} title="Mapa da Rara Turismo em Ipanema" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     </section>
@@ -135,7 +137,7 @@ const questions = [
 
   .service-list li {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 1.4fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
     align-items: baseline;
     gap: 2rem;
     padding-block: 2rem;
@@ -145,11 +147,6 @@ const questions = [
     border-top: 1px solid var(--rule);
   }
 
-  .service-number {
-    color: var(--accent);
-    font: 500 1.3rem/1 var(--display);
-    font-variant-numeric: tabular-nums;
-  }
 
   .service-list h3 {
     margin: 0;
@@ -160,9 +157,8 @@ const questions = [
     color: color-mix(in srgb, var(--ink) 78%, var(--paper));
   }
 
-  .service-arrow { color: var(--accent); }
 
-  .planning { background: var(--sand); }
+  .planning { background: color-mix(in srgb, var(--sand) 62%, transparent); }
 
   .planning-inner, .location {
     display: grid;
@@ -248,7 +244,7 @@ const questions = [
     filter: grayscale(1);
   }
 
-  .contact { color: var(--panel-light); background: var(--panel-dark); }
+  .contact { color: var(--panel-light); background: color-mix(in srgb, var(--panel-dark) 82%, transparent); }
   .contact-inner { padding-block: 7rem; }
   .contact h2 { max-width: 48rem; font-size: clamp(3rem, 7vw, 4.5rem); }
   .contact-copy { margin-top: 1.5rem; font-size: 1.125rem; opacity: 0.82; }
@@ -274,7 +270,6 @@ const questions = [
 
   @media (max-width: 767px) {
     .service-list li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-    .service-arrow { display: none; }
     .planning-inner, .location { grid-template-columns: minmax(0, 1fr); }
     .contact-meta { flex-direction: column; align-items: start; }
   }

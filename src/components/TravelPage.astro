@@ -1,7 +1,9 @@
 ---
 import "../styles/site.css";
 import "../styles/night.css";
+import "../styles/environment.css";
 import RestOfPage from "./RestOfPage.astro";
+import TravelStories from "./TravelStories.astro";
 
 interface Props {
   edition: "day" | "night";
@@ -15,8 +17,11 @@ const cover = night
   ? { photo: "tromso", alt: "Aurora boreal verde sobre a ponte e as luzes de Tromsø", place: "Tromsø, Noruega", width: 864, height: 1536 }
   : { photo: "lago-de-como", alt: "Barco no Lago de Como, com flores em primeiro plano e a bandeira italiana na margem", place: "Lago de Como, Itália", width: 1000, height: 1778 };
 const whatsapp = "https://wa.me/5521965094778?text=Ol%C3%A1%2C%20Rara!%20Vi%20o%20site%20de%20voc%C3%AAs%20e%20gostaria%20de%20planejar%20uma%20viagem.";
-const contact = review ? { "aria-disabled": "true" } : { href: whatsapp };
-const destinations = [
+const destinations = night ? [
+  { name: "Tromsø, Noruega", photo: "tromso", alt: "Aurora boreal sobre a cidade de Tromsø" },
+  { name: "Bangkok ao entardecer", photo: "bangkok", alt: "O templo Wat Arun às margens do rio, ao pôr do sol" },
+  { name: "Paris à noite", photo: null, alt: "" },
+] : [
   { name: "Capri e Costa Amalfitana, Itália", photo: "capri", alt: "Faraglioni de Capri e barcos no mar turquesa" },
   { name: "Bangkok, Tailândia", photo: "bangkok", alt: "Templo Wat Arun à beira do rio ao entardecer" },
   { name: "Colmar, França", photo: "colmar", alt: "Casas coloridas e flores às margens do canal em Colmar" },
@@ -39,13 +44,19 @@ const moreDestinations = [
     <link rel="icon" type="image/svg+xml" href={`${base}brand/monogram.svg`} />
   </head>
   <body>
+    <canvas class="site-environment" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="shell topbar-inner">
         <a class="brand" href="#topo">
           <img src={`${base}brand/${night ? "logo-light" : "logo"}.svg`} alt="Rara Turismo" width="106" height="44" />
         </a>
+        <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
+          <a href="#destinos">Destinos</a>
+          <a href="#experiencias">Experiências</a>
+          <a href="#camila">A Camila</a>
+          <a class="nav-plan" href="#planejamento">Sua viagem</a>
+        </nav>
         <div class="topbar-actions">
-          {review && (
             <a class="edition-link" href={night ? base : `${base}noite/`} aria-label={night ? "Ver a capa de dia" : "Ver a capa à noite"}>
               <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 {night ? (
@@ -56,8 +67,11 @@ const moreDestinations = [
               </svg>
               {night ? "Dia" : "Noite"}
             </a>
-          )}
-          <a class="button button-primary topbar-contact" {...contact}>Falar no WhatsApp</a>
+          <a class="button button-primary topbar-contact" href="#planejamento">Planejar viagem</a>
+          <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+            <svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 14h14" /></svg>
+            <span class="sr-only">Menu</span>
+          </button>
         </div>
       </div>
     </header>
@@ -69,8 +83,8 @@ const moreDestinations = [
             <h1 id="hero-title">Sua viagem desenhada sob medida, com alguém ao seu lado.</h1>
             <p class="hero-description">A gente monta o roteiro com você, indica onde ficar e atende a qualquer hora se surgir um imprevisto na viagem.</p>
             <div class="hero-actions">
-              <a class="button button-primary" {...contact}>Planejar minha viagem <span aria-hidden="true">↗</span></a>
-              <a class="button button-secondary" href="#destinos">Ver destinos <span aria-hidden="true">↓</span></a>
+              <a class="button button-primary" href="#planejamento">Planejar minha viagem</a>
+              <a class="button button-secondary" href="#destinos">Ver destinos</a>
             </div>
           </div>
           <figure class="hero-photo" data-day-motion={night ? undefined : ""} data-night-motion={night ? "" : undefined}>
@@ -78,40 +92,12 @@ const moreDestinations = [
             <canvas class="hero-motion" aria-hidden="true"></canvas>
             <figcaption class="scene-caption">
               <span>{cover.place}</span>
-              <button class="motion-toggle" type="button" aria-label="Pausar animação" aria-pressed="false" title="Pausar animação" hidden>
-                <svg class="motion-pause" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                  <path d="M7.4 5.5v9m5.2-9v9" />
-                </svg>
-                <svg class="motion-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path d="M7 4.8 15 10l-8 5.2z" />
-                </svg>
-              </button>
             </figcaption>
           </figure>
         </div>
       </section>
 
       <div class="shell interlude">
-        {night && (
-          <div class="aurora-echo" aria-hidden="true">
-            <svg viewBox="0 0 1400 390" fill="none" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="aurora-light" x1="25" y1="310" x2="1360" y2="60" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#146b62" stop-opacity="0" />
-                  <stop offset=".27" stop-color="#43ba92" stop-opacity=".38" />
-                  <stop offset=".59" stop-color="#b4e69b" stop-opacity=".53" />
-                  <stop offset=".82" stop-color="#2bb39d" stop-opacity=".36" />
-                  <stop offset="1" stop-color="#167b82" stop-opacity="0" />
-                </linearGradient>
-              </defs>
-              <g stroke="url(#aurora-light)" stroke-linecap="round">
-                <path class="aurora-halo" d="M-40 340C180 380 360 78 610 159S992 256 1430 7" stroke-width="105" />
-                <path class="aurora-ribbon" d="M-50 338C172 359 382 115 601 162S976 267 1420 22" stroke-width="31" />
-                <path class="aurora-ribbon" d="M10 346C283 387 395 160 649 199S1005 256 1416 66" stroke-width="14" opacity=".68" />
-              </g>
-            </svg>
-          </div>
-        )}
         <div class="interlude-mark" aria-hidden="true">
           <img src={`${base}brand/stamp-compass.webp`} alt="" width="173" height="224" loading="lazy" />
         </div>
@@ -126,12 +112,19 @@ const moreDestinations = [
               <h2 id="destinations-title">Algumas ideias para a sua viagem</h2>
             </div>
             <ul class="gallery-items" aria-label="Destinos de viagem">
-              {destinations.map((destination, index) => (
+              {destinations.map((destination) => (
                 <li class="destination">
                   <figure>
-                    <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
+                    {destination.photo ? (
+                      <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
+                    ) : (
+                      <div class="destination-placeholder">
+                        <img src={`${base}brand/monogram.svg`} alt="" width="89" height="47" loading="lazy" />
+                        <p>Uma noite em Paris</p>
+                        <span>Foto da Camila em seleção</span>
+                      </div>
+                    )}
                     <figcaption>
-                      <span class="destination-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                       <span class="destination-name">{destination.name}</span>
                     </figcaption>
                   </figure>
@@ -150,52 +143,41 @@ const moreDestinations = [
           </div>
         </div>
       </section>
-      <RestOfPage {whatsapp} {base} {review} />
+      <TravelStories {whatsapp} {base} {review} {night} />
+      <RestOfPage {whatsapp} {base} {review} {night} />
     </main>
 
     <RestOfPage {whatsapp} {base} {review} footer />
+    <button class="environment-toggle" type="button" aria-pressed="false" hidden>
+      <svg class="motion-pause" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M7.4 5.5v9m5.2-9v9" /></svg>
+      <svg class="motion-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.8 15 10l-8 5.2z" /></svg>
+      <span>Pausar ambiente</span>
+    </button>
     <script>
-      const figure = document.querySelector<HTMLElement>(".hero-photo");
-      const motionToggle = figure?.querySelector<HTMLButtonElement>(".motion-toggle");
+      import { initEnvironment } from "../scripts/environment";
 
-      if (figure && motionToggle) {
+      const environment = document.querySelector<HTMLCanvasElement>(".site-environment");
+      const motionToggle = document.querySelector<HTMLButtonElement>(".environment-toggle");
+      const figure = document.querySelector<HTMLElement>(".hero-photo");
+      if (environment) initEnvironment(environment);
+
+      if (figure && motionToggle && environment) {
         const nightScene = figure.hasAttribute("data-night-motion");
-        const echo = document.querySelector<HTMLElement>(".aurora-echo");
         const motionPreference = matchMedia("(prefers-reduced-motion: no-preference)");
         const updateToggle = () => {
-          motionToggle.hidden = !motionPreference.matches || !(figure.hasAttribute("data-motion-ready") || echo);
-        };
-
-        let echoFrame = 0;
-        const syncEcho = () => {
-          if (!echo || echoFrame || !motionPreference.matches || figure.hasAttribute("data-motion-paused")) return;
-          echoFrame = requestAnimationFrame(() => {
-            echoFrame = 0;
-            const { top, bottom, height } = echo.getBoundingClientRect();
-            if (top > innerHeight || bottom < 0) return;
-            const progress = (innerHeight - top) / (innerHeight + height);
-            echo.style.setProperty("--echo-x", `${-18 + 26 * progress}%`);
-            echo.style.setProperty("--echo-y", `${10 - 24 * progress}%`);
-            echo.style.setProperty("--echo-angle", `${-8 + 13 * progress}deg`);
-          });
+          motionToggle.hidden = !motionPreference.matches || !(figure.hasAttribute("data-motion-ready") || environment.hasAttribute("data-environment-ready"));
         };
 
         motionToggle.addEventListener("click", () => {
           const paused = figure.toggleAttribute("data-motion-paused");
           document.documentElement.toggleAttribute("data-motion-paused", paused);
           motionToggle.setAttribute("aria-pressed", String(paused));
-          motionToggle.title = paused ? "Retomar animação" : "Pausar animação";
-          syncEcho();
+          motionToggle.querySelector("span")!.textContent = paused ? "Retomar ambiente" : "Pausar ambiente";
         });
         new MutationObserver(updateToggle).observe(figure, { attributes: true, attributeFilter: ["data-motion-ready"] });
+        new MutationObserver(updateToggle).observe(environment, { attributes: true, attributeFilter: ["data-environment-ready"] });
         motionPreference.addEventListener("change", updateToggle);
         updateToggle();
-        if (echo) {
-          window.addEventListener("scroll", syncEcho, { passive: true });
-          window.addEventListener("resize", syncEcho);
-          motionPreference.addEventListener("change", syncEcho);
-          syncEcho();
-        }
 
         if (nightScene) {
           import("../scripts/night-motion").then(({ initNightMotion }) => initNightMotion(figure));
@@ -203,6 +185,27 @@ const moreDestinations = [
           import("../scripts/day-motion").then(({ initDayMotion }) => initDayMotion(figure));
         }
       }
+
+      const menuToggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
+      const nav = document.querySelector<HTMLElement>(".site-nav");
+      const closeMenu = () => {
+        menuToggle?.setAttribute("aria-expanded", "false");
+        nav?.classList.remove("is-open");
+      };
+      menuToggle?.addEventListener("click", () => {
+        const open = menuToggle.getAttribute("aria-expanded") !== "true";
+        menuToggle.setAttribute("aria-expanded", String(open));
+        nav?.classList.toggle("is-open", open);
+      });
+      nav?.addEventListener("click", (event) => {
+        if ((event.target as HTMLElement).closest("a")) closeMenu();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && menuToggle?.getAttribute("aria-expanded") === "true") {
+          closeMenu();
+          menuToggle.focus();
+        }
+      });
 
       const section = document.querySelector<HTMLElement>("#destinos");
       const track = document.querySelector<HTMLElement>(".gallery");

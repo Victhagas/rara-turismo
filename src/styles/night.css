@@ -61,21 +61,6 @@
   background: linear-gradient(180deg, #0b181f, #102126 67%, #152c31);
 }
 
-.aurora-echo { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.aurora-echo svg {
-  width: 115%;
-  height: 100%;
-  opacity: 0.85;
-  transform: translate(var(--echo-x, -9%), var(--echo-y, 0%)) rotate(var(--echo-angle, -3deg)) scale(1.12);
-}
-.aurora-halo { filter: blur(35px); }
-.aurora-ribbon { filter: blur(16px); }
-
-[data-motion-paused] .aurora-echo svg { transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .aurora-echo svg { transform: none; }
-}
-
 @media (max-width: 767px) {
   [data-theme="night"] .hero-inner { padding-block: 0; }
   [data-theme="night"] .hero-copy { max-width: 36rem; }

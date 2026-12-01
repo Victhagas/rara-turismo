@@ -1,0 +1,125 @@
+---
+interface Props { review: boolean; }
+const { review } = Astro.props;
+---
+
+<section class="brief-section" id="planejamento" aria-labelledby="brief-heading">
+  <div class="brief-shell">
+    <div class="brief-intro">
+      <p class="eyebrow">Sua próxima viagem</p>
+      <h2 id="brief-heading">Vamos começar pelo que você tem em mente.</h2>
+      <p>Pode ser um lugar, uma época do ano ou só a vontade de sair da rotina. Junte as primeiras ideias para conversar com a Camila.</p>
+      <img class="brief-stamp" src={`${import.meta.env.BASE_URL}brand/stamp-compass.webp`} alt="" width="173" height="224" loading="lazy" />
+    </div>
+    <form class="brief-form" data-trip-brief>
+      <label>Para onde você pensa em ir?
+        <input name="destination" placeholder="Um destino ou “ainda escolhendo”" maxlength="120" required />
+      </label>
+      <div class="brief-fields">
+        <label>Com quem?
+          <select name="party">
+            <option>Vou só</option>
+            <option>A dois</option>
+            <option>Em família</option>
+            <option>Com amigos</option>
+          </select>
+        </label>
+        <label>Quanto tempo?
+          <select name="duration">
+            <option>Um fim de semana</option>
+            <option>Até uma semana</option>
+            <option>De uma a duas semanas</option>
+            <option>Mais de duas semanas</option>
+            <option>Ainda vou decidir</option>
+          </select>
+        </label>
+      </div>
+      <label>Quando gostaria de viajar?
+        <input name="when" placeholder="Ex. setembro, férias de julho, ainda não sei" maxlength="100" required />
+      </label>
+      <label>O que você quer fazer?
+        <textarea name="interests" rows="3" placeholder="Praia, caminhar pela cidade, museus, bons restaurantes…" maxlength="600"></textarea>
+      </label>
+      <button class="button button-primary" type="submit">Organizar minha ideia</button>
+      <div class="brief-result" hidden>
+        <label for="trip-message">Sua mensagem para a Camila</label>
+        <textarea id="trip-message" rows="7"></textarea>
+        <div class="result-actions">
+          <button class="button copy-message" type="button">Copiar mensagem</button>
+          {!review && <a class="button button-primary send-message" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>}
+        </div>
+      </div>
+      <p class="brief-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>("[data-trip-brief]");
+  if (form) {
+    const result = form.querySelector<HTMLElement>(".brief-result")!;
+    const message = form.querySelector<HTMLTextAreaElement>("#trip-message")!;
+    const copy = form.querySelector<HTMLButtonElement>(".copy-message")!;
+    const send = form.querySelector<HTMLAnchorElement>(".send-message");
+    const status = form.querySelector<HTMLElement>(".brief-status")!;
+    const updateLink = () => {
+      if (send) send.href = `https://wa.me/5521965094778?text=${encodeURIComponent(message.value)}`;
+    };
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      const interests = String(data.get("interests")).trim();
+      message.value = [
+        "Oi, Camila! Quero planejar uma viagem.",
+        `Destino ou ideia: ${String(data.get("destination")).trim()}.`,
+        `Com quem: ${data.get("party")}.`,
+        `Duração: ${data.get("duration")}.`,
+        `Quando: ${String(data.get("when")).trim()}.`,
+        ...(interests ? [`Quero aproveitar para: ${interests}`] : []),
+      ].join("\n");
+      result.hidden = false;
+      status.textContent = "Você pode ajustar o texto antes de enviar.";
+      updateLink();
+      message.focus();
+    });
+    message.addEventListener("input", updateLink);
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(message.value);
+        status.textContent = "Mensagem copiada. Agora é só colar na conversa com a Camila.";
+      } catch {
+        message.focus();
+        message.select();
+        status.textContent = "Selecionei a mensagem para você copiar.";
+      }
+    });
+  }
+</script>
+
+<style>
+  .brief-section { padding-block: clamp(6rem, 11vw, 10rem); scroll-margin-top: var(--header-height); border-block: 1px solid var(--rule); }
+  .brief-shell { width: min(calc(100% - 2.5rem), 72rem); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 7vw, 6rem); }
+  h2 { font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.03; margin-top: 0.7rem; }
+  .brief-intro > p:last-of-type { max-width: 38ch; margin-top: 1.75rem; line-height: 1.65; }
+  .brief-stamp { width: 4.5rem; height: auto; margin-top: 2rem; transform: rotate(-8deg); }
+  .brief-form { display: flex; flex-direction: column; gap: 1.2rem; padding: clamp(1.3rem, 3vw, 2.3rem); border: 1px solid var(--rule); border-radius: var(--radius); background: color-mix(in srgb, var(--paper) 70%, transparent); }
+  label { display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.9rem; font-weight: 600; }
+  input, select, textarea { width: 100%; min-width: 0; border: 1px solid var(--rule); border-radius: 0.35rem; padding: 0.8rem; font: 400 1rem/1.4 var(--body); color: var(--ink); background: color-mix(in srgb, var(--paper) 90%, transparent); }
+  input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--ink) 62%, var(--paper)); }
+  textarea { resize: vertical; }
+  select { appearance: none; padding-right: 2.2rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23808080' stroke-width='1.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; }
+  .brief-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .brief-form > .button { align-self: start; border-radius: 100vmax; cursor: pointer; font: 600 0.95rem/1.4 var(--body); }
+  .brief-result { border-top: 1px solid var(--rule); padding-top: 1.2rem; }
+  .brief-result > textarea { margin-top: 0.6rem; }
+  .brief-result[hidden] { display: none; }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 0.75rem; }
+  .copy-message { color: var(--ink); background: transparent; border-color: var(--rule); font: 600 0.9rem/1.4 var(--body); cursor: pointer; }
+  .brief-status { font-size: 0.875rem; line-height: 1.5; }
+  .brief-status:empty { display: none; }
+  @media(max-width:767px) {
+    .brief-shell { grid-template-columns: minmax(0, 1fr); }
+    .brief-stamp { display: none; }
+    .brief-fields { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

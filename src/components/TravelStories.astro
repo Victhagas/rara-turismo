@@ -1,0 +1,295 @@
+---
+interface Props {
+  base: string;
+  night: boolean;
+  whatsapp: string;
+  review: boolean;
+}
+
+const { base, night, whatsapp, review } = Astro.props;
+const contact = review ? { "aria-disabled": "true" } : { href: whatsapp };
+const photos = night
+  ? [
+      { file: "tromso", destination: "Tromsø, Noruega", alt: "Aurora boreal verde sobre a cidade iluminada de Tromsø" },
+      { file: "bangkok", destination: "Bangkok, Tailândia", alt: "O templo Wat Arun iluminado pelo pôr do sol em Bangkok" },
+    ]
+  : [
+      { file: "capri", destination: "Capri, Itália", alt: "Rochas dos Faraglioni e barcos no mar azul de Capri" },
+      { file: "colmar", destination: "Colmar, França", alt: "Casas coloridas ao longo do canal de Colmar" },
+      { file: "cam-bicicleta", destination: "De bicicleta pelos Países Baixos", alt: "Camila durante um passeio de bicicleta nos Países Baixos" },
+      { file: "cam-coliseu", destination: "Roma, Itália", alt: "Camila em frente ao Coliseu, em Roma" },
+    ];
+const trips = [
+  {
+    id: "a-dois",
+    label: "A dois",
+    title: "Tempo para passear sem pressa.",
+    description: "Uma cidade que vocês querem conhecer, um hotel que dá vontade de ficar ou alguns dias perto do mar. O roteiro começa pelo que os dois gostam de fazer.",
+    detail: "Passeios, hotéis e tempo livre na medida de vocês.",
+    photo: photos[0],
+    secondPhoto: photos[1],
+  },
+  {
+    id: "em-familia",
+    label: "Em família",
+    title: "Uma viagem que funciona para todos.",
+    description: "Quem vai viajar? As idades, os horários e o jeito de cada um ajudam a escolher os passeios e a organizar os dias, com espaço para descansar.",
+    detail: "Um plano que leva em conta adultos e crianças.",
+    photo: photos[1],
+    secondPhoto: photos[2] ?? photos[0],
+  },
+  {
+    id: "com-amigos",
+    label: "Com amigos",
+    title: "Juntar a turma também faz parte.",
+    description: "Cada pessoa chega com uma ideia. A gente ajuda a combinar os destinos, os lugares para ficar e os passeios, para vocês aproveitarem o tempo juntos.",
+    detail: "Decisões em grupo, com ajuda para organizar.",
+    photo: photos[0],
+    secondPhoto: photos[3] ?? photos[1],
+  },
+];
+---
+
+<section class="stories-section" id="experiencias" aria-labelledby="stories-heading" data-travel-stories>
+  <div class="stories-shell">
+    <div class="stories-heading">
+      <div>
+        <p class="eyebrow">Experiências</p>
+        <h2 id="stories-heading">Como você quer viajar?</h2>
+      </div>
+      <p>O destino é uma parte da escolha. Com quem você vai e como quer passar os dias também entram no roteiro.</p>
+    </div>
+
+    <div class="story-tabs" role="tablist" aria-label="Com quem você vai viajar">
+      {trips.map((trip, index) => (
+        <button
+          type="button"
+          role="tab"
+          id={`story-tab-${trip.id}`}
+          aria-controls={`story-panel-${trip.id}`}
+          aria-selected={index === 0 ? "true" : "false"}
+          tabindex={index === 0 ? 0 : -1}
+        >{trip.label}</button>
+      ))}
+    </div>
+
+    {trips.map((trip, index) => (
+      <div
+        class="story-panel"
+        id={`story-panel-${trip.id}`}
+        role="tabpanel"
+        aria-labelledby={`story-tab-${trip.id}`}
+        tabindex="0"
+        hidden={index !== 0}
+      >
+        <figure class="story-primary">
+          <img src={`${base}images/${trip.photo.file}.webp`} alt={trip.photo.alt} loading="lazy" decoding="async" />
+          <figcaption>{trip.photo.destination}</figcaption>
+        </figure>
+        <div class="story-detail">
+          <div class="story-copy">
+            <h3>{trip.title}</h3>
+            <p>{trip.description}</p>
+            <p class="story-note">{trip.detail}</p>
+          </div>
+          <figure class="story-secondary">
+            <img src={`${base}images/${trip.secondPhoto.file}.webp`} alt={trip.secondPhoto.alt} loading="lazy" decoding="async" />
+            <figcaption>{trip.secondPhoto.destination}</figcaption>
+          </figure>
+        </div>
+      </div>
+    ))}
+
+    <aside class="traveler-notes" aria-labelledby="traveler-notes-title">
+      <div class="note-mark" aria-hidden="true">
+        <img src={`${base}brand/monogram.svg`} alt="" width="89" height="47" loading="lazy" />
+      </div>
+      <div>
+        <p class="eyebrow">Quem viajou com a Rara</p>
+        <h3 id="traveler-notes-title">As histórias de quem viajou vêm aqui.</h3>
+        <p>A seleção de fotos e relatos dos clientes está sendo preparada com a Camila.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="camila-section" id="camila" aria-labelledby="camila-heading">
+  <div class="stories-shell camila-grid">
+    <figure class="camila-portrait">
+      {night ? (
+        <div class="portrait-placeholder">
+          <span class="portrait-outline" aria-hidden="true"></span>
+          <img src={`${base}brand/logo-light.svg`} alt="" width="201" height="83" loading="lazy" />
+          <span class="photo-pending">Retrato noturno da Camila em seleção</span>
+        </div>
+      ) : (
+        <img class="camila-photo" src={`${base}images/cam-ponte.webp`} alt="Camila Carvalho durante uma viagem" loading="lazy" decoding="async" />
+      )}
+      <figcaption>Camila Carvalho · Rara Turismo</figcaption>
+    </figure>
+    <div class="camila-copy">
+      <p class="eyebrow">Por trás da Rara</p>
+      <h2 id="camila-heading">Converse com a Camila Carvalho.</h2>
+      <p>Conte o que você já imagina, o que ainda precisa decidir e o que faz diferença na sua viagem.</p>
+      <p>À frente da Rara, a Camila acompanha o planejamento até a volta para casa. Pode chegar com tudo planejado ou só com vontade de viajar.</p>
+      <a class="button button-primary" {...contact}>Falar com a Camila</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stories = document.querySelector<HTMLElement>("[data-travel-stories]");
+  if (stories) {
+    const tabs = [...stories.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...stories.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const selectTab = (selected: HTMLButtonElement, focus = false) => {
+      for (const tab of tabs) {
+        const active = tab === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+      }
+      for (const panel of panels) {
+        panel.hidden = panel.id !== selected.getAttribute("aria-controls");
+      }
+      if (focus) selected.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        let next = index;
+        switch (event.key) {
+          case "ArrowRight": next = (index + 1) % tabs.length; break;
+          case "ArrowLeft": next = (index - 1 + tabs.length) % tabs.length; break;
+          case "Home": next = 0; break;
+          case "End": next = tabs.length - 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        selectTab(tabs[next], true);
+      });
+    });
+  }
+</script>
+
+<style>
+  .stories-section, .camila-section {
+    position: relative;
+    padding-block: clamp(5.5rem, 10vw, 9rem);
+    scroll-margin-top: var(--header-height);
+  }
+
+  .stories-section { border-top: 1px solid var(--rule); }
+  .stories-shell { width: min(calc(100% - 2.5rem), 72rem); margin-inline: auto; }
+
+  .stories-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  h2 { margin-top: 0.55rem; font-size: clamp(2.5rem, 5.5vw, 4.6rem); line-height: 1.02; }
+  .stories-heading > p { max-width: 32ch; font-size: 1rem; line-height: 1.65; }
+  .story-tabs { display: flex; gap: 0.5rem; margin-block: 2.5rem 1.65rem; flex-wrap: wrap; }
+
+  .story-tabs button {
+    padding: 0.7rem 1.2rem;
+    min-height: 46px;
+    border: 1px solid var(--rule);
+    border-radius: 100vmax;
+    font: 600 0.95rem/1.25 var(--body);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--paper) 45%, transparent);
+    cursor: pointer;
+  }
+
+  .story-tabs button:hover { border-color: var(--accent); }
+  .story-tabs button[aria-selected="true"] { color: var(--button-ink); border-color: var(--blue); background: var(--blue); }
+  .story-panel { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 3.5rem); }
+  .story-panel[hidden] { display: none; }
+  .story-primary, .story-secondary { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--sand); }
+  .story-primary { min-height: 36rem; max-height: 72svh; }
+  .story-primary img, .story-secondary img { width: 100%; height: 100%; object-fit: cover; }
+  .story-primary img { position: absolute; inset: 0; }
+  .story-secondary { height: clamp(14rem, 25vw, 22rem); }
+  .story-secondary img { object-position: center 52%; }
+  .story-panel figure figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2.5rem 1.25rem 1rem;
+    background: linear-gradient(transparent, rgb(0 0 0 / 62%));
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .story-detail { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
+  .story-copy { padding-top: 1rem; }
+  h3 { margin: 0; font: 500 clamp(2rem, 3.6vw, 3.1rem)/1.05 var(--display); letter-spacing: -0.025em; }
+  .story-copy > p { margin-top: 1.2rem; max-width: 42ch; font-size: 1.05rem; line-height: 1.7; }
+  .story-copy .story-note { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
+
+  .traveler-notes {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.3rem, 4vw, 3rem);
+    margin-top: 3.5rem;
+    padding-block: 2.25rem;
+    border-block: 1px solid var(--rule);
+  }
+
+  .note-mark { width: 5rem; flex-shrink: 0; opacity: 0.82; }
+  .note-mark img { height: auto; }
+  .traveler-notes h3 { margin-top: 0.55rem; font-size: clamp(1.65rem, 3vw, 2.25rem); }
+  .traveler-notes p:last-child { margin-top: 0.65rem; font-size: 0.95rem; opacity: 0.8; }
+
+  .camila-section { padding-top: clamp(1rem, 3vw, 3rem); }
+  .camila-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 7vw, 6.5rem); }
+  .camila-portrait { max-width: 29rem; }
+  .camila-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+  .portrait-placeholder {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 2rem;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    padding: 2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule);
+    background:
+      repeating-linear-gradient(100deg, transparent 0 20px, color-mix(in srgb, var(--accent) 5%, transparent) 20px 21px),
+      radial-gradient(ellipse at 70% 22%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 65%),
+      color-mix(in srgb, var(--sand) 77%, transparent);
+  }
+
+  .portrait-outline { position: absolute; z-index: -1; width: 90%; aspect-ratio: 0.9; border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 50% 50% 0 0; transform: rotate(-9deg); }
+  .portrait-placeholder img { width: 58%; height: auto; opacity: 0.7; }
+  .photo-pending { font-size: 0.85rem; text-align: center; }
+  .camila-portrait figcaption { margin-top: 0.8rem; font-size: 0.875rem; color: var(--accent); }
+  .camila-copy h2 { max-width: 11ch; }
+  .camila-copy > p:not(.eyebrow) { margin-top: 1.45rem; font-size: 1.1rem; line-height: 1.7; max-width: 41ch; }
+  .camila-copy .button { margin-top: 2rem; border-radius: 100vmax; padding-inline: 1.5rem; }
+
+  @media (max-width: 767px) {
+    .stories-heading { align-items: start; flex-direction: column; gap: 1.5rem; }
+    .stories-heading > p { max-width: 40ch; }
+    .story-tabs { margin-top: 2rem; gap: 0.4rem; }
+    .story-tabs button { padding-inline: 1rem; font-size: 0.9rem; }
+    .story-panel { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .story-primary { min-height: 27rem; max-height: none; }
+    .story-detail { gap: 1.75rem; }
+    .story-copy { padding-top: 0; }
+    .story-secondary { height: 14rem; }
+    .story-copy > p { max-width: none; }
+    .traveler-notes { align-items: start; gap: 1rem; margin-top: 2.5rem; }
+    .note-mark { width: 3.5rem; padding-top: 0.25rem; }
+    .camila-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .camila-portrait { width: 75%; max-width: 22rem; }
+    .camila-copy > p:not(.eyebrow) { max-width: 42ch; }
+  }
+</style>
