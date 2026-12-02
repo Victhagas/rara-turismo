@@ -49,7 +49,6 @@ p, h1, h2, figure { margin: 0; }
   inset: 0 0 auto;
   z-index: 5;
   background: var(--paper);
-  border-bottom: 1px solid var(--rule);
 }
 .topbar-inner { min-height: var(--header-height); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .topbar-actions { display: flex; align-items: center; gap: clamp(0.45rem, 2vw, 1.1rem); }
@@ -81,40 +80,11 @@ p, h1, h2, figure { margin: 0; }
 }
 .button-primary { background: var(--blue); color: var(--button-ink); }
 .button-primary:not([aria-disabled="true"]):hover { background: var(--accent); }
-.hero-actions .button-primary { padding-inline: 1.75rem; border-radius: 100vmax; }
-.button-secondary { padding-inline: 0; text-decoration: underline; text-underline-offset: 0.25em; }
-.topbar-contact { border-radius: 100vmax; font-size: 0.875rem; white-space: nowrap; }
-
-.hero { position: relative; overflow: clip; padding-top: var(--header-height); }
-.hero-inner {
-  display: flex;
-  align-items: flex-end;
-  min-height: calc(100svh - var(--header-height));
-  padding-block: clamp(4rem, 8svh, 7rem) clamp(4.5rem, 11svh, 7.75rem);
-}
-.hero-copy { position: relative; z-index: 1; width: min(55vw, 41rem); }
 .eyebrow { color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.17em; text-transform: uppercase; }
 h1, h2 { font-family: var(--display); font-weight: 500; letter-spacing: -0.036em; }
 h1 { font-size: clamp(3.15rem, 7.05vw, 6rem); line-height: 1.02; margin-bottom: 1.2rem; text-wrap: balance; }
-.hero-description { font-size: clamp(1rem, 1.6vw, 1.22rem); max-width: 43ch; }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 1.6rem; margin-top: 1.6rem; }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
-.hero-photo img { height: 100%; object-fit: cover; }
-.hero-photo::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-.hero-motion { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.scene-caption {
-  position: absolute;
-  z-index: 2;
-  right: var(--edge);
-  bottom: clamp(1.4rem, 4svh, 2.5rem);
-  color: white;
-  font-size: 0.82rem;
-  font-weight: 500;
-  text-shadow: 0 1px 7px #000;
-}
-
 h2 { font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1; margin-top: 0.6rem; }
-.hero-copy h1 em { font-weight: inherit; white-space: nowrap; }
+
 .destinations {
   --gallery-inset: var(--edge);
   --gallery-gap: clamp(1rem, 2.3vw, 2.5rem);
@@ -130,15 +100,14 @@ h2 { font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1; margin-top: 0.6rem; 
 .scroll-linked { height: calc(max(100svh, 600px) + var(--gallery-travel)); }
 .scroll-linked .gallery-stage { position: sticky; top: 0; }
 .gallery-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin: 0 var(--gallery-inset) clamp(1.5rem, 3.7svh, 2.5rem);
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 var(--gallery-inset) clamp(1.75rem, 5svh, 3.25rem);
+  text-align: center;
 }
-.interlude h2 { margin: 0; font-size: clamp(2.65rem, 5vw, 5rem); }
-.interlude p { margin-top: 0.65rem; font-size: clamp(1rem, 1.4vw, 1.2rem); }
-.gallery-controls { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.interlude h2 { margin: 0; font-size: clamp(2.65rem, 5vw, 5rem); text-wrap: balance; }
+.gallery-controls { position: absolute; right: 0; display: flex; gap: 0.45rem; }
 .gallery-controls button {
   width: 46px;
   height: 46px;
@@ -189,19 +158,12 @@ h2 { font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1; margin-top: 0.6rem; 
 @media (max-width: 767px) {
   :root { --edge: 20px; --header-height: 64px; }
   .shell { width: calc(100% - 2 * var(--edge)); }
-  .hero-inner { flex-direction: column; align-items: stretch; min-height: 0; padding: 0; width: 100%; }
-  .hero-photo { order: -1; position: relative; inset: auto; height: clamp(17rem, 48svh, 33rem); }
-  .hero-copy { width: min(100%, 35rem); padding: 0.85rem var(--edge) 4rem; }
-  .scene-caption { bottom: 1.1rem; }
-  h1 { font-size: clamp(2.65rem, 11vw, 3rem); }
-  .hero-actions { gap: 0.9rem; }
-  .hero-actions .button { font-size: 0.875rem; }
-  .hero-actions .button-primary { padding-inline: 1rem; }
   .destinations { scroll-margin-top: 0; }
   .gallery-stage { min-height: 0; padding-block: 5.75rem 4.25rem; }
-  .gallery-heading { align-items: end; flex-wrap: wrap; row-gap: 1.1rem; }
+  .gallery-heading { gap: 1rem; }
+  .gallery-controls { position: static; }
   .interlude h2 { max-width: 14ch; font-size: clamp(2.6rem, 8.4vw, 3.25rem); }
-  .interlude p { font-size: 0.98rem; }
+
   .gallery-controls button { width: 44px; height: 44px; }
   .destination { width: 83vw; }
   .destination img { height: clamp(240px, 49svh, 385px); }
@@ -211,7 +173,6 @@ h2 { font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1; margin-top: 0.6rem; 
 @media (max-width: 360px) {
   .topbar-inner { gap: 0.5rem; }
   .brand img { height: 2rem; }
-  .topbar-contact { padding-inline: 0.5rem; font-size: 0.77rem; }
   .edition-link { gap: 0.2rem; padding-inline: 0.3rem; font-size: 0.77rem; }
 }
 

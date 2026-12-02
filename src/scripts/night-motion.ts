@@ -23,6 +23,7 @@ const fragmentSource = `
   uniform float u_time;
   uniform vec3 u_pointer;
   uniform vec2 u_trail;
+  uniform float u_brushRadius;
 
   float signedGreen(vec3 color) {
     return color.g - dot(color.rb, vec2(0.5));
@@ -71,20 +72,24 @@ const fragmentSource = `
     // Measure radii in screen space so the brush stays round in either crop.
     vec2 aspect = vec2(u_extent.x * u_texel.y / (u_extent.y * u_texel.x), 1.0);
     vec2 leading = (v_uv - u_pointer.xy) * aspect;
-    vec2 trailing = (v_uv - u_trail) * aspect;
-    float radius = clamp(aspect.x * 0.17, 0.115, 0.18);
-    float spread = 0.5 / (radius * radius);
+    vec2 stroke = (u_pointer.xy - u_trail) * aspect;
+    // Keep the trailing contact beside the cursor, even after a fast sweep.
+    stroke *= min(1.0, 0.65 * u_brushRadius / max(length(stroke), 0.0001));
+    vec2 trailing = leading + stroke;
+    float spread = 0.5 / (u_brushRadius * u_brushRadius);
+    float distanceInRadii = length(leading) / u_brushRadius;
+    float envelope = 1.0 - smoothstep(1.5, 2.2, distanceInRadii);
     float radiusSquared = dot(leading, leading) * spread;
     float press = exp(-radiusSquared);
     float wake = exp(-dot(trailing, trailing) * spread * 1.35);
     // Inverse texture mapping samples towards the pointer to push the visible folds
     // away from it. The longer-lived contact also carries the curtain during a stroke.
-    vec2 stroke = clamp((u_pointer.xy - u_trail) * aspect, vec2(-radius), vec2(radius));
-    vec2 offset = 0.54 * press * leading + 0.09 * wake * trailing + 0.32 * wake * stroke;
+    vec2 offset = 0.76 * press * leading + 0.09 * wake * trailing + 0.36 * wake * stroke;
     // As the curtain spreads around the brush, fewer luminous filaments occupy
     // its center. Model the local change in density along with the displacement.
-    density = 1.0 - u_pointer.z * 0.86 * press * max(0.0, 1.0 - 0.45 * radiusSquared);
-    return -offset * u_extent / aspect * u_pointer.z;
+    float strength = u_pointer.z * envelope;
+    density = 1.0 - strength * 0.89 * press * max(0.0, 1.0 - 0.45 * radiusSquared);
+    return -offset * u_extent / aspect * strength;
   }
 
   void main() {
@@ -193,6 +198,7 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const time = gl.getUniformLocation(program, "u_time");
   const cursor = gl.getUniformLocation(program, "u_pointer");
   const trail = gl.getUniformLocation(program, "u_trail");
+  const brushRadius = gl.getUniformLocation(program, "u_brushRadius");
   gl.uniform2f(gl.getUniformLocation(program, "u_texel"), 1 / image.naturalWidth, 1 / image.naturalHeight);
   const clear = () => gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -210,6 +216,8 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
         canvas.height = h;
       }
       gl.viewport(0, 0, canvas.width, canvas.height);
+      const radiusInPixels = Math.min(42, Math.max(21, Math.min(width, height) * 0.055));
+      gl.uniform1f(brushRadius, radiusInPixels / height);
 
       const coverScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
       const extentX = width / (image.naturalWidth * coverScale);
@@ -277,8 +285,9 @@ export function initNightMotion(figure: HTMLElement): () => void {
       figure.removeAttribute("data-motion-ready");
       canvas.style.visibility = "hidden";
     }
-    if (staticImage) canvas.style.visibility = "hidden";
-    if (disposed || staticImage || !visible || document.hidden || !image.naturalWidth) return;
+    const sceneHidden = figure.hasAttribute("data-scene-hidden");
+    if (staticImage || sceneHidden) canvas.style.visibility = "hidden";
+    if (disposed || staticImage || sceneHidden || !visible || document.hidden || !image.naturalWidth) return;
 
     if (!tried) {
       tried = true;
@@ -307,7 +316,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
     targetPointer.strength = 0;
   };
   const onPointer = (event: PointerEvent) => {
-    if (!visible || motion.matches || figure.hasAttribute("data-motion-paused")) return;
+    if (!visible || motion.matches || figure.hasAttribute("data-motion-paused") || figure.hasAttribute("data-scene-hidden")) return;
     const bounds = image.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const x = (event.clientX - bounds.left) / bounds.width;
@@ -337,7 +346,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
   const pause = new MutationObserver(sync);
   intersection.observe(figure);
   resize.observe(figure);
-  pause.observe(figure, { attributes: true, attributeFilter: ["data-motion-paused"] });
+  pause.observe(figure, { attributes: true, attributeFilter: ["data-motion-paused", "data-scene-hidden"] });
   image.addEventListener("load", sync);
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", sync);

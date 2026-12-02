@@ -3,8 +3,10 @@ import "../styles/site.css";
 import "../styles/day.css";
 import "../styles/night.css";
 import "../styles/environment.css";
+import "../styles/opening.css";
 import RestOfPage from "./RestOfPage.astro";
 import TravelStories from "./TravelStories.astro";
+import CompassPassage from "./CompassPassage.astro";
 
 interface Props {
   edition: "day" | "night";
@@ -50,7 +52,7 @@ const destinations = night ? [
           <a href="#experiencias">Experiências</a>
           <a href="#camila">Sobre a Camila</a>
           <a href="#relatos">Relatos</a>
-          <a class="nav-plan" href="#planejamento">Sua viagem</a>
+          <a href="#planejamento">Sua viagem</a>
         </nav>
         <div class="topbar-actions">
           <button class="environment-toggle" type="button" aria-pressed="false" hidden>
@@ -69,7 +71,6 @@ const destinations = night ? [
             </svg>
             {night ? "Dia" : "Noite"}
           </a>
-          <a class="button button-primary topbar-contact" href="#planejamento">Planejar viagem</a>
           <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
             <svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 14h14" /></svg>
             <span class="sr-only">Menu</span>
@@ -79,32 +80,36 @@ const destinations = night ? [
     </header>
 
     <main id="topo">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="shell hero-inner">
-          <div class="hero-copy">
-            <h1 id="hero-title"><span>Sua viagem desenhada</span> <span><em>sob medida,</em> com</span> <span>alguém ao seu lado.</span></h1>
-            <p class="hero-description">A gente monta o roteiro com você, indica onde ficar e atende a qualquer hora se surgir um imprevisto na viagem.</p>
+      <div class="journey-opening">
+        <div class="hero">
+          <div class="opening-landscape">
+            <figure class="hero-photo" data-day-motion={night ? undefined : ""} data-night-motion={night ? "" : undefined}>
+              <img src={image(cover.photo)} alt={cover.alt} width={cover.width} height={cover.height} fetchpriority="high" />
+              <canvas class="hero-motion" aria-hidden="true"></canvas>
+            </figure>
+          </div>
+          <img class="opening-signature" src={`${base}brand/${night ? "logo-light" : "logo"}.svg`} alt="Rara Turismo" width="201" height="83" />
+          <span class="scene-caption">{cover.place}</span>
+          <a class="opening-next" href="#convite" aria-label="Continuar para a apresentação">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>
+          </a>
+        </div>
+        <section id="convite" class="invitation" aria-labelledby="hero-title">
+          <div class="invitation-inner">
+            <h1 id="hero-title">Sua viagem desenhada <em>sob medida.</em></h1>
             <div class="hero-actions">
-              <a class="button button-primary" href="#planejamento">Planejar minha viagem</a>
-              <a class="button button-secondary" href="#destinos">Ver destinos</a>
+              <a class="journey-control plan-link" href="#planejamento"><span>Planejar minha viagem</span></a>
+              <a class="journey-control explore-link" href="#destinos"><span>Ver destinos</span></a>
             </div>
           </div>
-          <figure class="hero-photo" data-day-motion={night ? undefined : ""} data-night-motion={night ? "" : undefined}>
-            <img src={image(cover.photo)} alt={cover.alt} width={cover.width} height={cover.height} fetchpriority="high" />
-            <canvas class="hero-motion" aria-hidden="true"></canvas>
-            <figcaption class="scene-caption">
-              <span>{cover.place}</span>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <section class="destinations" id="destinos" aria-labelledby="destinations-title">
         <div class="gallery-stage">
           <div class="gallery-heading">
             <div class="interlude">
               <h2 id="destinations-title">Ainda escolhendo o destino?</h2>
-              <p>Algumas ideias para a sua viagem.</p>
             </div>
             <div class="gallery-controls" role="group" aria-label="Controles da galeria">
               <button type="button" data-prev aria-label="Ver destino anterior" aria-controls="destinations-list" disabled>←</button>
@@ -116,7 +121,7 @@ const destinations = night ? [
               {destinations.map((destination, index) => (
                 <li class="destination" id={`destino-${index + 1}`}>
                   <figure>
-                    <div class:list={["destination-image", { "blend-sky": destination.photo === "destino-paris" }]}>
+                    <div class="destination-image">
                       <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
                     </div>
                     <figcaption>
@@ -130,17 +135,21 @@ const destinations = night ? [
           </div>
         </div>
       </section>
+      <CompassPassage />
       <TravelStories {base} {night} />
       <RestOfPage {whatsapp} {base} {review} />
     </main>
 
     <RestOfPage {whatsapp} {base} {review} footer />
     <script>
+      import { initOpening } from "../scripts/opening";
       import { initEnvironment } from "../scripts/environment";
 
       const environment = document.querySelector<HTMLCanvasElement>(".site-environment");
       const motionToggle = document.querySelector<HTMLButtonElement>(".environment-toggle");
       const figure = document.querySelector<HTMLElement>(".hero-photo");
+      const opening = document.querySelector<HTMLElement>(".journey-opening");
+      if (opening && figure) initOpening(opening, figure);
       if (environment) initEnvironment(environment);
 
       if (figure && motionToggle && environment) {

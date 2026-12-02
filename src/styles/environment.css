@@ -10,7 +10,6 @@ body { position: relative; isolation: isolate; }
 .site-nav { display: flex; align-items: center; gap: clamp(1rem, 2.1vw, 2rem); }
 .site-nav a { font-size: 0.9rem; padding-block: 0.75rem; }
 .site-nav a:hover { color: var(--accent); }
-.site-nav .nav-plan { display: none; }
 .menu-toggle { display: none; }
 .sr-only {
   position: absolute;
@@ -24,7 +23,6 @@ body { position: relative; isolation: isolate; }
 }
 .topbar { background: color-mix(in srgb, var(--paper) 94%, transparent); }
 
-.destinations { background: color-mix(in srgb, var(--sand) 62%, transparent); border-block: 1px solid var(--rule); }
 .scene-caption { pointer-events: none; }
 .environment-toggle {
   position: fixed;
@@ -51,10 +49,8 @@ body { position: relative; isolation: isolate; }
 @media (max-width: 980px) {
   .site-nav { gap: 0.9rem; }
   .site-nav a { font-size: 0.84rem; }
-  .topbar-contact { padding-inline: 0.75rem; }
 }
 @media (max-width: 767px) {
-  .topbar-contact { display: none; }
   .topbar-actions { gap: 0.65rem; }
   .menu-toggle {
     display: grid;
@@ -83,7 +79,6 @@ body { position: relative; isolation: isolate; }
     box-shadow: 0 20px 30px rgb(0 0 0 / 12%);
   }
   .site-nav.is-open a { font-size: 1rem; padding-block: 0.85rem; }
-  .site-nav.is-open .nav-plan { display: block; color: var(--accent); }
   .environment-toggle {
     position: static;
     gap: 0.25rem;

@@ -2,7 +2,7 @@
 
 Site estático em Astro para a Rara Turismo. As rotas `/` e `/noite/` têm capas e seleções de destinos e experiências próprias. O carrossel acompanha a rolagem vertical no desktop, com setas e navegação lateral no celular.
 
-As capas do Lago de Como e de Tromsø são composições panorâmicas criadas com IA a partir das fotografias anteriores. A edição diurna anima a água e a bandeira na margem do lago. A animação usa a própria textura da aurora. O céu com estrelas interativas começa no carrossel. O controle de ambiente permite pausar os efeitos, e a preferência por movimento reduzido oferece cenas estáticas.
+As capas do Lago de Como e de Tromsø são composições panorâmicas criadas com IA a partir das fotografias anteriores. A edição diurna anima a água e a bandeira. Na noturna, a textura da própria aurora reage ao ponteiro. Ao rolar, a marca dá lugar ao convite para planejar a viagem e as estrelas aparecem no céu noturno. A rosa dos ventos da Rara marca a passagem dos destinos para as experiências. O controle de ambiente pausa os efeitos, e a preferência por movimento reduzido oferece cenas estáticas.
 
 As fontes e licenças das fotografias editoriais estão em `public/creditos-fotograficos.html`. O perfil diurno usa a foto da Camila entre as tulipas. O retrato atual da edição noturna vem do conceito público em `rara-turismo.koreid.com.br`. A seção Viagens realizadas recebe as fotos, as legendas e os relatos aprovados em `travelerStories` de `src/components/TravelStories.astro`.
 

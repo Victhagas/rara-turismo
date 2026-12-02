@@ -1,0 +1,108 @@
+---
+/* The Rara wordmark carries half of a compass, cut from northwest to southeast.
+   The middle northeastern needle is longer than its neighbors. */
+const first = -141;
+const last = 39;
+const point = (radius: number, degrees: number) => {
+  const angle = degrees * Math.PI / 180;
+  return [radius * Math.cos(angle), radius * Math.sin(angle)].map(n => +n.toFixed(2));
+};
+const arc = (radius: number) =>
+  `M ${point(radius, first)} A ${radius} ${radius} 0 0 1 ${point(radius, last)}`;
+const directions = [first, -96, -51, -6, last];
+const tipLengths = [140, 137, 165, 137, 123];
+const needles = directions.map((angle, i) => {
+  const tip = point(tipLengths[i], angle);
+  const middle = point(32, angle);
+  const left = point(32, Math.max(first, angle - 15));
+  const right = point(32, Math.min(last, angle + 15));
+  return {
+    tip,
+    outline: `M ${left} L ${tip} L ${right}`,
+    facet: `M ${i === 0 ? right : left} L ${tip} L ${middle} Z`,
+    seam: `M ${middle} L ${tip}`,
+  };
+});
+const ticks = Array.from({length: 25}, (_, i) => {
+  const angle = first + i * 7.5;
+  return `M ${point(i % 3 === 0 ? 60 : 79, angle)} L ${point(i % 3 === 0 ? 99 : 90, angle)}`;
+}).join(" ");
+const sightings = [-128, -112, -82, -66, -23, 8, 24].map(angle => point(105, angle));
+---
+
+<div class="compass-passage" aria-hidden="true">
+  <svg viewBox="-133 -166 300 285" focusable="false" fill="none">
+    <g class="instrument">
+      <path class="rim" d={arc(104)} stroke-dasharray="0.5 4" stroke-linecap="round" />
+      <path class="trace divisions" pathLength="1" d={ticks} />
+      <path class="trace inner-arc" pathLength="1" d={arc(68)} />
+      <path class="trace hub" pathLength="1" d={arc(32)} />
+      {needles.map(n => (
+        <>
+          <path class="facet" d={n.facet} />
+          <path class="trace needle" pathLength="1" d={n.outline} />
+          <path class="trace seam" pathLength="1" d={n.seam} />
+        </>
+      ))}
+    </g>
+    <g class="guide-stars">
+      {sightings.map(([x, y]) => <circle cx={x} cy={y} r="1.6" />)}
+      {needles.map(({tip: [x, y]}, i) => <circle cx={x} cy={y} r={i === 2 ? 3 : 1.85} />)}
+      <path class="glint" transform={`translate(${needles[2].tip.join(" ")})`}
+        d="M 0 -8.5 Q .7 -1.1 6.6 0 Q 1.1 .6 0 8.5 Q -.7 1.1 -6.6 0 Q -1.1 -.6 0 -8.5Z" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .compass-passage {
+    --chart: #285e75;
+    --guide: #796036;
+    display: grid;
+    place-items: center;
+    min-height: clamp(12rem, 35svh, 20rem);
+    pointer-events: none;
+    view-timeline-name: --rara-compass;
+    view-timeline-axis: block;
+  }
+  :global([data-theme="night"]) .compass-passage {
+    --chart: #b7ccd9;
+    --guide: #f8e8c9;
+  }
+  svg {
+    display: block;
+    width: clamp(10rem, 17vw, 15rem);
+    overflow: visible;
+  }
+  .instrument { stroke: var(--chart); stroke-linejoin: round; }
+  .instrument path { vector-effect: non-scaling-stroke; }
+  .rim { stroke-width: 0.8; opacity: 0.65; }
+  .divisions { stroke-width: 0.65; opacity: 0.5; }
+  .inner-arc, .seam { stroke-width: 0.65; opacity: 0.65; }
+  .hub, .needle { stroke-width: 1; }
+  .facet { stroke: none; fill: var(--chart); fill-opacity: 0.11; }
+  .guide-stars { fill: var(--guide); }
+  :global([data-theme="night"]) .glint { filter: drop-shadow(0 0 3px #f1ddba); }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      :global(html:not([data-motion-paused])) .instrument :is(.trace, .facet) {
+        animation-timeline: --rara-compass;
+        animation-fill-mode: both;
+        animation-timing-function: linear;
+      }
+      :global(html:not([data-motion-paused])) .trace {
+        stroke-dasharray: 1;
+        animation-name: chart-line;
+        animation-range: entry 8% cover 49%;
+      }
+      :global(html:not([data-motion-paused])) .facet {
+        animation-name: chart-facet;
+        animation-range: entry 72% cover 50%;
+      }
+    }
+  }
+
+  @keyframes chart-line { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes chart-facet { from { opacity: 0; } to { opacity: 1; } }
+</style>

@@ -97,7 +97,7 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
   if (!context) return () => {};
 
   const root = document.documentElement;
-  const hero = document.querySelector<HTMLElement>(".hero");
+  const opening = document.querySelector<HTMLElement>(".journey-opening");
   const night = root.dataset.theme === "night";
   const glint = night ? makeGlint() : undefined;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -110,7 +110,7 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
   let elapsed = 0;
   let scroll = window.scrollY;
   let scrollTarget = scroll;
-  let heroBottom = 0;
+  let openingTop = 0;
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
@@ -123,7 +123,8 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     if (night) {
       stars = createStars(width, height);
-      heroBottom = hero ? hero.getBoundingClientRect().bottom + window.scrollY : 0;
+      // Measure the section, not its sticky photograph, so resizing mid-scroll keeps the same sky.
+      openingTop = opening ? opening.getBoundingClientRect().top + window.scrollY : 0;
     }
   };
 
@@ -135,7 +136,7 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
     const py = pointer.y * height;
     const pullX = (pointer.targetX - pointer.x) * width;
     const pullY = (pointer.targetY - pointer.y) * height;
-    const travel = Math.max(0, scroll - heroBottom + height);
+    const travel = Math.max(0, scroll - openingTop);
     const pad = 18;
 
     for (const star of stars) {
@@ -236,7 +237,7 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
     if (!canvas.hasAttribute("data-environment-ready")) canvas.setAttribute("data-environment-ready", "");
   };
 
-  const visible = () => !document.hidden && width > 0 && height > 0 && (!night || heroBottom - scrollTarget < height);
+  const visible = () => !document.hidden && width > 0 && height > 0 && (!night || scrollTarget > openingTop);
   const canMove = () => visible() && !reducedMotion.matches && !root.hasAttribute("data-motion-paused");
   const render = (now: number) => {
     const interval = night && pointer.active ? 1000 / 60 : 1000 / 30;
@@ -292,7 +293,7 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
   const resizeObserver = new ResizeObserver(onResize);
   observer.observe(root, { attributes: true, attributeFilter: ["data-motion-paused"] });
   resizeObserver.observe(canvas);
-  if (night && hero) resizeObserver.observe(hero);
+  if (night && opening) resizeObserver.observe(opening);
   window.addEventListener("pointermove", onPointer, { passive: true });
   window.addEventListener("pointerup", endTouch, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);

@@ -24,14 +24,14 @@ const experiences = [
       place: "Val d’Orcia, Itália",
       alt: "Uma fileira de ciprestes acompanha a curva suave de uma colina na Toscana",
       title: "De uma vila a outra.",
-      copy: "Entre Pienza e San Quirico d’Orcia, cada curva muda a vista. Escolham uma vila como base, parem para almoçar na outra e guardem a tarde para voltar pelas estradinhas entre os ciprestes.",
+      copy: "Almocem em Pienza e voltem pelas estradinhas entre os ciprestes de San Quirico d’Orcia.",
     },
     night: {
       image: "veneza-grande-canal",
       place: "Veneza, Itália",
       alt: "As luzes dos palácios se refletem no Grande Canal, com a cúpula da basílica da Salute ao fundo",
       title: "O Grande Canal depois do jantar.",
-      copy: "Depois do jantar, caminhem até a ponte da Accademia. Daqui se vê a cúpula da Salute entre os palácios. Para voltar, peguem um vaporetto e aproveitem a vista da água.",
+      copy: "Da ponte da Accademia dá para ver a cúpula da Salute. Na volta, peguem o vaporetto.",
     },
   },
   {
@@ -42,14 +42,14 @@ const experiences = [
       place: "Amboseli, Quênia",
       alt: "Elefantes adultos e filhotes caminham pela savana de Amboseli",
       title: "De binóculo, à procura dos elefantes.",
-      copy: "Em Amboseli, vale olhar duas vezes. Atrás de um elefante adulto pode aparecer um filhote que ninguém tinha visto. A gente ajuda a escolher um passeio com duração adequada à idade das crianças.",
+      copy: "Levem os binóculos. Entre os elefantes de Amboseli, as crianças podem avistar um filhote.",
     },
     night: {
       image: "experience-night-family",
       place: "Viena, Áustria",
       alt: "Luzes da roda-gigante do Prater desenham um arco colorido sobre as árvores",
       title: "Ver a cidade lá do alto.",
-      copy: "No Prater, dá para começar pelos brinquedos e deixar a roda-gigante para quando as luzes de Viena acenderem. Do alto, as crianças podem tentar reconhecer os lugares por onde passaram.",
+      copy: "Guardem a roda-gigante do Prater para quando as luzes de Viena começarem a acender.",
     },
   },
   {
@@ -60,14 +60,14 @@ const experiences = [
       place: "Dubrovnik, Croácia",
       alt: "Um caiaque atravessa uma enseada de água verde entre paredões de pedra",
       title: "Uma manhã de remo com a turma.",
-      copy: "De caiaque, vocês veem as muralhas de Dubrovnik pelo lado do mar. Combinem com o guia um percurso confortável para quem vai remar pela primeira vez e deixem o almoço marcado na cidade antiga.",
+      copy: "Remem pelo lado de fora das muralhas de Dubrovnik. Depois, almocem juntos na cidade antiga.",
     },
     night: {
       image: "experience-night-friends",
       place: "Taipé, Taiwan",
       alt: "Pessoas diante das barracas do mercado de Raohe e da fachada iluminada do templo de Ciyou",
       title: "Um jantar de barraca em barraca.",
-      copy: "No mercado de Raohe, cada amigo escolhe algo para dividir. Comecem pelos pãezinhos de pimenta assados na entrada e guardem espaço para descobrir os espetinhos das outras barracas.",
+      copy: "Peçam os pãezinhos de pimenta na entrada do mercado de Raohe. Depois, cada um escolhe algo para dividir.",
     },
   },
 ];
@@ -77,20 +77,18 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
 <section class="stories-section" id="experiencias" aria-labelledby="stories-heading" data-travel-stories>
   <div class="stories-shell">
     <div class="stories-heading">
-      <div>
-        <p class="eyebrow">Experiências</p>
-        <h2 id="stories-heading">Como você quer viajar?</h2>
-      </div>
+      <h2 id="stories-heading">Viaje do seu jeito.</h2>
       <div class="story-tabs" role="tablist" aria-label="Com quem você vai viajar">
         {trips.map((trip, index) => (
           <button
+            class="journey-control"
             type="button"
             role="tab"
             id={`story-tab-${trip.id}`}
             aria-controls={`story-panel-${trip.id}`}
             aria-selected={index === 0 ? "true" : "false"}
             tabindex={index === 0 ? 0 : -1}
-          >{trip.label}</button>
+          ><span>{trip.label}</span></button>
         ))}
       </div>
     </div>
@@ -128,7 +126,6 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
       />
     </figure>
     <div class="camila-copy">
-      <p class="eyebrow">Sobre a Rara</p>
       <h2 id="camila-heading">Camila Carvalho</h2>
       <p>Se você acompanha a Rara no Instagram, já conhece o rosto da Camila. É ela quem mostra os lugares por onde passa e conta como foi cada roteiro.</p>
       <p>Na agência em Ipanema, a conversa começa pelo que você quer fazer. A Camila ajuda a escolher onde ficar, a organizar os dias e segue por perto até a volta para casa.</p>
@@ -218,30 +215,15 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
 <style>
   .stories-shell { width: min(90%, 72rem); margin-inline: auto; }
   .stories-section, .camila-section, .traveler-section { position: relative; }
-  .stories-section { padding-block: clamp(4rem, 8vw, 8rem); }
+  .stories-section { padding-block: clamp(3rem, 8svh, 6rem) clamp(5rem, 12svh, 9rem); }
   h2 { margin: 0; font-size: clamp(2.8rem, 5.5vw, 4.75rem); line-height: 1.02; }
-  .eyebrow { margin-bottom: 0.9rem; }
-  .stories-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.6rem; }
-  .story-tabs { display: inline-flex; flex-wrap: wrap; gap: clamp(0.8rem, 2vw, 1.8rem); }
-  .story-tabs button {
-    padding: 0.75rem 0.15rem;
-    min-height: 44px;
-    background: transparent;
-    border: 0;
-    border-bottom: 2px solid transparent;
-    color: var(--ink);
-    font: 500 1rem/1.35 var(--body);
-    cursor: pointer;
-  }
-  .story-tabs button:hover { color: var(--accent); }
-  .story-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .stories-heading { display: grid; justify-items: center; text-align: center; gap: clamp(1.4rem, 3.5svh, 2.2rem); }
+  .story-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; justify-content: center; }
   .story-panel {
     display: grid;
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.85fr);
     gap: clamp(2rem, 6vw, 6rem);
-    margin-top: 1.65rem;
-    padding-top: 1.75rem;
-    border-top: 1px solid var(--rule);
+    margin-top: clamp(2.1rem, 6svh, 4.25rem);
     align-items: center;
   }
   .story-panel[hidden] { display: none; }
@@ -259,16 +241,12 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
     margin: 0.85rem 0 1.3rem;
     text-wrap: balance;
   }
-  .story-description, .camila-copy > p:not(.eyebrow), .traveler-heading > p {
+  .story-description, .camila-copy > p, .traveler-heading > p {
     font-size: clamp(1.02rem, 1.35vw, 1.125rem);
     line-height: 1.65;
     text-wrap: pretty;
   }
-  .camila-section {
-    border-block: 1px solid var(--rule);
-    padding-block: clamp(3.75rem, 7.7vw, 7rem);
-    background: color-mix(in srgb, var(--sand) 34%, transparent);
-  }
+  .camila-section { padding-block: clamp(4rem, 11svh, 8rem); }
   .camila-grid {
     display: grid;
     grid-template-columns: minmax(0, 23rem) minmax(0, 30rem);
@@ -278,16 +256,9 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
   }
   .camila-portrait img { height: auto; border-radius: var(--radius); }
   :global([data-theme="day"]) .camila-portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 73%; }
-  .camila-copy > p:not(.eyebrow) { margin-top: 1.2rem; max-width: 42ch; }
-  .traveler-section { padding-top: clamp(4rem, 8vw, 7rem); }
-  .traveler-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    align-items: baseline;
-    gap: 2rem;
-    padding-bottom: clamp(2.25rem, 5vw, 4rem);
-    border-bottom: 1px solid var(--rule);
-  }
+  .camila-copy > p { margin-top: 1.2rem; max-width: 42ch; }
+  .traveler-section { padding-block: clamp(4rem, 10svh, 7.5rem); }
+  .traveler-heading { display: grid; gap: 1rem; justify-items: center; text-align: center; }
   .traveler-heading > p { max-width: 41ch; }
   .traveler-story { display: grid; gap: clamp(2rem, 6vw, 5rem); grid-template-columns: 0.85fr 1.65fr; align-items: center; margin-top: 2.25rem; }
   .traveler-story blockquote { margin: 1rem 0; font-size: 1.15rem; }
@@ -296,12 +267,19 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
   .traveler-photos img { border-radius: var(--radius); }
   .traveler-photos figcaption { margin-top: 0.5rem; }
   @media (max-width: 767px) {
-    .stories-heading { display: block; }
-    .story-tabs { margin-top: 1.2rem; }
-    .story-panel { grid-template-columns: 1fr; padding-top: 1rem; margin-top: 0; gap: 1.35rem; }
+    .story-panel { grid-template-columns: 1fr; gap: 1.35rem; }
     .story-copy h3 { margin-block: 0.5rem 0.85rem; }
     .camila-grid { grid-template-columns: 1fr; gap: 1.7rem; }
     .camila-portrait { width: min(72%, 22rem); }
-    .traveler-heading, .traveler-story { grid-template-columns: 1fr; gap: 1rem; }
+    .traveler-story { grid-template-columns: 1fr; gap: 1rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-motion-paused])) .story-panel:not([hidden]) {
+      animation: story-arrival 320ms ease-out;
+    }
+  }
+  @keyframes story-arrival {
+    from { opacity: 0.55; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 </style>

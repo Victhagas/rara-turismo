@@ -247,7 +247,7 @@ export function initDayMotion(figure: HTMLElement): () => void {
 
   const sync = () => {
     if (!visible || reducedMotion.matches || document.hidden || failed || contextLost ||
-        figure.hasAttribute("data-motion-paused") || !image.complete || !image.naturalWidth) {
+        figure.hasAttribute("data-motion-paused") || figure.hasAttribute("data-scene-hidden") || !image.complete || !image.naturalWidth) {
       if (reducedMotion.matches || failed || contextLost) figure.removeAttribute("data-motion-ready");
       stop();
       return;
@@ -290,7 +290,7 @@ export function initDayMotion(figure: HTMLElement): () => void {
   const pause = new MutationObserver(sync);
   intersection.observe(figure);
   resize.observe(figure);
-  pause.observe(figure, { attributes: true, attributeFilter: ["data-motion-paused"] });
+  pause.observe(figure, { attributes: true, attributeFilter: ["data-motion-paused", "data-scene-hidden"] });
   reducedMotion.addEventListener("change", sync);
   document.addEventListener("visibilitychange", sync);
   image.addEventListener("load", sync);

@@ -1,0 +1,184 @@
+/* The landscape is the first chapter. The invitation stays in normal document flow. */
+.journey-opening { position: relative; }
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 23rem;
+}
+.opening-landscape, .hero-photo, .hero-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.opening-landscape { overflow: hidden; }
+.hero-photo img { height: 100%; object-fit: cover; }
+.hero-motion { pointer-events: none; }
+
+.opening-signature {
+  position: absolute;
+  width: clamp(14rem, 32vw, 29rem);
+  height: auto;
+  left: 50%;
+  top: 44%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.scene-caption {
+  position: absolute;
+  right: var(--edge);
+  bottom: clamp(1.6rem, 4vh, 2.6rem);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.opening-next {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(0.9rem, 2.8vh, 1.8rem);
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  transition: background-color 160ms ease;
+}
+.opening-next:hover { background: rgb(220 231 235 / 15%); }
+.invitation {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--header-height));
+  padding: clamp(5rem, 12vh, 9rem) var(--edge);
+  text-align: center;
+}
+.invitation h1 {
+  max-width: 23ch;
+  margin: 0 auto;
+  font-size: clamp(3.3rem, 7.4vw, 7.75rem);
+  font-weight: 500;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.invitation h1 em { display: block; font-weight: inherit; }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: clamp(1.7rem, 4svh, 2.6rem);
+}
+
+.journey-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.24rem;
+  border-radius: 1.05rem;
+  border: 1px solid transparent;
+  background: var(--control-surface);
+  color: var(--ink);
+  font: 500 0.94rem/1.2 var(--body);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+.journey-control span { position: relative; }
+.journey-control:hover { background-color: var(--control-hover); }
+.journey-control:is(.plan-link, [aria-selected="true"]) {
+  background-color: var(--control-current);
+  border-color: var(--control-edge);
+}
+.journey-control:is(.plan-link, [aria-selected="true"]):hover { background-color: var(--control-hover); }
+[data-theme="night"] {
+  --control-surface: rgb(154 179 213 / 7%);
+  --control-current: rgb(130 159 189 / 18%);
+  --control-hover: rgb(158 187 210 / 24%);
+  --control-edge: rgb(179 203 223 / 30%);
+}
+[data-theme="night"] .journey-control {
+  /* A few points of starlight in the corners leave the lettering clear. */
+  background-image:
+    radial-gradient(circle at 7px 11px, rgb(204 226 247 / 62%) 0.65px, transparent 1.2px),
+    radial-gradient(circle at calc(100% - 13px) 6px, rgb(246 219 170 / 66%) 0.7px, transparent 1.3px),
+    radial-gradient(circle at calc(100% - 8px) calc(100% - 10px), rgb(205 227 252 / 56%) 0.7px, transparent 1.2px);
+}
+[data-theme="day"] {
+  --control-surface: rgb(109 176 190 / 9%);
+  --control-current: rgb(99 167 178 / 19%);
+  --control-hover: rgb(118 190 202 / 27%);
+  --control-edge: rgb(38 104 125 / 24%);
+}
+[data-theme="day"] .opening-landscape {
+  background: #a5d8f5;
+}
+[data-theme="day"] .hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 34%, rgb(224 244 255 / 47%), transparent 40%),
+    linear-gradient(to top, rgb(5 33 44 / 40%), transparent 15%);
+  pointer-events: none;
+}
+[data-theme="day"] .opening-signature { top: 26%; }
+[data-theme="day"] :is(.scene-caption,.opening-next) { color: white; text-shadow: 0 1px 5px #183f51; }
+[data-theme="night"] .opening-landscape { background-color: #040910; }
+[data-theme="night"] .hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(4 8 14 / 60%), transparent 16%);
+  pointer-events: none;
+}
+[data-theme="night"] .opening-signature { filter: drop-shadow(0 1px 10px rgb(8 18 18 / 40%)); }
+[data-theme="day"] .topbar { --nav-wash: rgb(234 247 253 / 87%); --nav-paper: rgb(244 250 251 / 94%); }
+[data-theme="night"] .topbar { --nav-wash: rgb(4 10 16 / 87%); --nav-paper: rgb(5 10 17 / 90%); }
+[data-theme] .topbar { background: linear-gradient(to bottom, var(--nav-wash), transparent); }
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--nav-paper);
+  opacity: var(--nav-opacity, 1);
+}
+.topbar .brand { opacity: 1; transition: opacity 220ms ease; }
+[data-on-cover] .topbar .brand { visibility: hidden; opacity: 0; }
+[data-on-cover][data-theme="day"] .site-environment { z-index: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-opening.is-flowing .hero { position: sticky; top: 0; }
+  .journey-opening.is-flowing .opening-landscape {
+    opacity: var(--photo-opacity, 1);
+    mask-image: linear-gradient(to bottom, black var(--sky-solid, 100%), transparent var(--sky-clear, 145%));
+  }
+  .journey-opening.is-flowing .opening-signature {
+    opacity: var(--brand-opacity, 1);
+    transform: translate(-50%, calc(-50% - var(--brand-rise, 0px))) scale(var(--brand-size, 1));
+  }
+  .journey-opening.is-flowing :is(.scene-caption,.opening-next) { opacity: var(--brand-opacity, 1); }
+}
+@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+  .hero { min-height: 23rem; }
+  .opening-signature { width: clamp(12.2rem, 52vw, 23rem); }
+  .opening-landscape .hero-photo {
+    inset: auto 0 0;
+    mask-image: linear-gradient(to bottom, transparent, black 23%);
+  }
+  [data-theme="day"] .hero-photo { height: 77%; }
+  [data-theme="day"] .hero-photo img { object-position: 88% 50%; }
+  [data-theme="day"] .opening-signature { top: 24%; }
+  [data-theme="night"] .hero-photo { height: 95%; }
+  [data-theme="night"] .hero-photo img { object-position: 79% 50%; }
+  [data-theme="night"] .opening-signature { top: 37%; }
+}
+@media (max-width: 767px) {
+  .scene-caption { bottom: 1.5rem; font-size: 0.76rem; }
+  .journey-control { padding-inline: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-control, .opening-next, .topbar .brand { transition: none; }
+}

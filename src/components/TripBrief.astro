@@ -6,7 +6,6 @@ const { review } = Astro.props;
 <section class="brief-section" id="planejamento" aria-labelledby="brief-heading">
   <div class="brief-shell">
     <div class="brief-intro">
-      <p class="eyebrow">Sua próxima viagem</p>
       <h2 id="brief-heading">Vamos começar pelo que você tem em mente.</h2>
       <p>Pode ser um lugar, uma época do ano ou só a vontade de sair da rotina. Junte as primeiras ideias para conversar com a Camila.</p>
       <img class="brief-stamp" src={`${import.meta.env.BASE_URL}brand/stamp-compass.webp`} alt="" width="173" height="224" loading="lazy" />
@@ -97,7 +96,7 @@ const { review } = Astro.props;
 </script>
 
 <style>
-  .brief-section { padding-block: clamp(6rem, 11vw, 10rem); scroll-margin-top: var(--header-height); border-block: 1px solid var(--rule); }
+  .brief-section { padding-block: clamp(6rem, 11vw, 10rem); scroll-margin-top: var(--header-height); }
   .brief-shell { width: min(calc(100% - 2.5rem), 72rem); margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2.5rem, 7vw, 6rem); }
   h2 { font-size: clamp(2.5rem, 5vw, 4.25rem); line-height: 1.03; margin-top: 0.7rem; }
   .brief-intro > p:last-of-type { max-width: 38ch; margin-top: 1.75rem; line-height: 1.65; }

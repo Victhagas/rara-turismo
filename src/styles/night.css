@@ -16,53 +16,8 @@
   background: rgb(5 10 17 / 87%);
   border-color: rgb(226 231 231 / 14%);
 }
-[data-theme="night"] .topbar-contact {
-  color: var(--ink);
-  background: transparent;
-  border-color: rgb(232 239 235 / 42%);
-}
-[data-theme="night"] .topbar-contact:hover { background: #253035; }
-
-[data-theme="night"] .hero { isolation: isolate; background: var(--paper); }
 [data-theme="night"] .hero-photo img { object-position: 54% 52%; }
-[data-theme="night"] .hero-photo::after {
-  background: linear-gradient(0deg, var(--paper), transparent 17%),
-    linear-gradient(90deg, rgb(2 6 12 / 36%), transparent 65%);
-}
-[data-theme="night"] .hero-copy h1 {
-  max-width: 15ch;
-  font-size: clamp(3.55rem, 5.6vw, 5.9rem);
-  line-height: 0.98;
-  text-wrap: pretty;
-}
-[data-theme="night"] .hero-description {
-  max-width: 39ch;
-  color: #e3e5e4;
-  line-height: 1.52;
-  font-size: clamp(1rem, 1.35vw, 1.15rem);
-}
-[data-theme="night"] .hero-actions .button-primary:hover { background: #c3dbc9; }
-[data-theme="night"] .destinations { background: transparent; border-top: 0; }
-/* Lift only the darkest pixels of the Paris photograph to the surrounding sky. */
-[data-theme="night"] .blend-sky { isolation: isolate; background: var(--paper); }
-[data-theme="night"] .blend-sky img { mix-blend-mode: lighten; }
+/* Keep the warm street lights while bringing the photographic shadows up to the page's sky tone. */
+[data-theme="night"] .destination-image { isolation: isolate; background: var(--paper); }
+[data-theme="night"] .destination-image img { mix-blend-mode: lighten; }
 [data-theme="night"] .gallery-controls button { background: rgb(12 17 26 / 65%); }
-
-@media (min-width: 992px) {
-  [data-theme="night"] .hero-copy { width: min(53vw, 49rem); }
-  [data-theme="night"] .hero-copy h1 { max-width: none; font-size: clamp(3.55rem, 5.05vw, 5.3rem); }
-  [data-theme="night"] .hero-copy h1 span { display: block; }
-}
-
-@media (max-width: 767px) {
-  [data-theme="night"] .hero-photo img { object-position: 76% 50%; }
-  [data-theme="night"] .hero-photo::after {
-    background: linear-gradient(to top, var(--paper), transparent 17%);
-  }
-  [data-theme="night"] .hero-copy h1 {
-    max-width: 18ch;
-    font-size: clamp(2.65rem, 8.7vw, 3.65rem);
-    line-height: 1;
-  }
-  [data-theme="night"] .hero-description { font-size: 1rem; }
-}

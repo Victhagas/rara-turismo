@@ -33,7 +33,6 @@ const questions = [
   <footer class="contact" id="contato" aria-labelledby="contact-title">
     <div class="section-shell contact-inner">
       <h2 id="contact-title">Fale com a Camila.</h2>
-      <p class="contact-copy">Já tem um lugar em mente ou ainda está escolhendo? Conta para a Camila pelo WhatsApp.</p>
       <a class="button button-primary contact-button" href={whatsapp} target="_blank" rel="noopener">Chamar no WhatsApp</a>
       <div class="contact-meta">
         <div class="footer-address">
@@ -210,7 +209,6 @@ const questions = [
   .contact { color: var(--panel-light); background: color-mix(in srgb, var(--panel-dark) 82%, transparent); }
   .contact-inner { padding-block: clamp(4.5rem, 9vw, 7rem); }
   .contact h2 { max-width: 48rem; font-size: clamp(3rem, 7vw, 4.5rem); }
-  .contact-copy { max-width: 42ch; margin-top: 1.5rem; font-size: 1.125rem; opacity: 0.82; }
   .contact-button { margin-top: 2.5rem; border-radius: 999px; padding: 1rem 1.75rem; color: #423d3d; background: var(--gold); }
   .contact-button:not([aria-disabled="true"]):hover { background: color-mix(in srgb, var(--gold) 85%, white); }
 
@@ -220,8 +218,6 @@ const questions = [
     align-items: center;
     gap: 1rem;
     margin-top: clamp(3.5rem, 8vw, 6rem);
-    padding-top: 2rem;
-    border-top: 1px solid color-mix(in srgb, var(--panel-light) 24%, transparent);
     font-size: 0.875rem;
   }
   .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.25rem; }
