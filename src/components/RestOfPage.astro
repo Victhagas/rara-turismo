@@ -9,9 +9,6 @@ interface Props {
 
 const { whatsapp, base, footer = false, review = false } = Astro.props;
 const contact = (href: string) => review ? { "aria-disabled": "true" } : { href };
-const address = "R. Prudente de Morais, 1378 — Ipanema, Rio de Janeiro — RJ, 22041-040";
-const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`Rara Turismo, ${address}`)}&output=embed`;
-const mapLink = "https://maps.google.com/?cid=187773299751886460";
 const services = [
   ["Roteiros sob medida", "O roteiro parte do que você quer fazer. Organizamos viagens pelo Brasil e por destinos como Itália, Grécia, Tailândia e países nórdicos."],
   ["Indicação de hotéis", "Você recebe sugestões de hospedagem para cada destino, com detalhes de cada opção para decidir onde ficar."],
@@ -25,7 +22,6 @@ const questions = [
   ["O roteiro é pronto ou vocês montam do zero?", "A gente monta o roteiro para você, levando em conta quem vai viajar, o que vocês querem fazer e o ritmo que preferem."],
   ["Onde ficam os vouchers e o roteiro?", "Você recebe um site só da sua viagem. Lá estão os vouchers para baixar em PDF, o roteiro de cada dia e dicas do destino."],
   ["Com quem falo se tiver um imprevisto na viagem?", "Com a nossa equipe. O atendimento para emergências durante a viagem funciona 24 horas."],
-  ["Posso passar na agência? Em que horário?", "Sim. Ficamos na R. Prudente de Morais, 1378, em Ipanema, Rio de Janeiro. Atendemos de segunda a sábado, das 9h às 18h, e aos domingos, das 9h às 16h."],
 ];
 ---
 
@@ -35,13 +31,11 @@ const questions = [
       <h2 id="contact-title">Fale com a Camila.</h2>
       <a class="button button-primary contact-button" href={whatsapp} target="_blank" rel="noopener">Chamar no WhatsApp</a>
       <div class="contact-meta">
-        <div class="footer-address">
-          <a class="footer-brand" href="#topo">
-            <img src={`${base}brand/logo-light.svg`} alt="Rara Turismo" width="106" height="44" loading="lazy" />
-          </a>
-          <p>{address}</p>
-        </div>
+        <a class="footer-brand" href="#topo">
+          <img src={`${base}brand/logo-light.svg`} alt="Rara Turismo" width="106" height="44" loading="lazy" />
+        </a>
         <div class="footer-links">
+          <a {...contact("tel:+5521965094778")}>(21) 96509-4778</a>
           <a {...contact("https://www.instagram.com/raraturismo/")}>Instagram</a>
           <a href={`${base}creditos-fotograficos.html`}>Créditos fotográficos</a>
         </div>
@@ -76,22 +70,6 @@ const questions = [
       </div>
     </section>
 
-    <section class="section-shell location" id="agencia" aria-labelledby="location-title">
-      <div>
-        <div class="location-heading">
-          <h2 id="location-title">Onde estamos</h2>
-          <img src={`${base}brand/stamp-map.webp`} alt="" width="168" height="224" loading="lazy" />
-        </div>
-        <address>{address}</address>
-        <a class="location-phone" {...contact("tel:+5521965094778")}>(21) 96509-4778</a>
-        <dl>
-          <div><dt>Segunda a sábado</dt><dd>9h às 18h</dd></div>
-          <div><dt>Domingo</dt><dd>9h às 16h</dd></div>
-        </dl>
-        <a class="location-link" href={mapLink}>Abrir no Google Maps</a>
-      </div>
-      <iframe src={mapEmbed} title="Mapa da Rara Turismo em Ipanema" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-    </section>
   </>
 )}
 
@@ -108,7 +86,7 @@ const questions = [
     text-wrap: balance;
   }
 
-  .services, .location {
+  .services {
     padding-block: clamp(4rem, 7.5vw, 7rem);
   }
 
@@ -163,49 +141,6 @@ const questions = [
   details[open] summary span { transform: rotate(45deg); }
   details p { margin-top: 1rem; }
 
-  .location {
-    display: grid;
-    gap: clamp(2rem, 6vw, 5rem);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-
-  .location-heading { display: flex; align-items: center; gap: 1.1rem; }
-  .location-heading h2 { margin-top: 0; }
-  .location-heading img { flex-shrink: 0; width: clamp(3rem, 6vw, 3.875rem); height: auto; transform: rotate(7deg); }
-
-  .location address {
-    margin-top: 2rem;
-    font-size: 1.125rem;
-    font-style: normal;
-  }
-
-  .location-phone { display: inline-block; margin-top: 0.5rem; font-size: 1.125rem; }
-
-  .location dl { margin: 2.5rem 0 0; }
-
-  .location dl > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    border-bottom: 1px solid var(--rule);
-    padding-block: 0.65rem;
-  }
-
-  .location dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .location-link { display: inline-block; margin-top: 2rem; color: var(--accent); }
-
-  .location iframe {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    border: 0;
-    border-radius: var(--radius);
-    background: var(--sand);
-    filter: grayscale(1);
-  }
-
-  :global([data-theme="night"]) .location iframe { filter: invert(0.9) hue-rotate(180deg) saturate(0.3); }
-
   .contact { color: var(--panel-light); background: color-mix(in srgb, var(--panel-dark) 82%, transparent); }
   .contact-inner { padding-block: clamp(4.5rem, 9vw, 7rem); }
   .contact h2 { max-width: 48rem; font-size: clamp(3rem, 7vw, 4.5rem); }
@@ -221,16 +156,13 @@ const questions = [
     font-size: 0.875rem;
   }
   .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.25rem; }
-  .footer-address { display: flex; align-items: center; gap: 1rem; }
-  .footer-brand { flex: 0 0 5.5rem; }
+  .footer-brand { width: 5.5rem; }
   .footer-brand img { height: auto; }
-  .footer-address p { opacity: 0.82; }
 
-  .location a:hover, .contact-meta a:hover { text-decoration: underline; text-underline-offset: 0.24em; }
+  .contact-meta a:hover { text-decoration: underline; text-underline-offset: 0.24em; }
 
   @media (max-width: 767px) {
     .service-list li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-    .location { grid-template-columns: minmax(0, 1fr); }
     .contact-meta { flex-direction: column; align-items: start; }
   }
 

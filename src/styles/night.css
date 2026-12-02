@@ -17,6 +17,7 @@
   border-color: rgb(226 231 231 / 14%);
 }
 [data-theme="night"] .hero-photo img { object-position: 54% 52%; }
+[data-night-motion] .hero-motion { visibility: hidden; }
 /* Keep the warm street lights while bringing the photographic shadows up to the page's sky tone. */
 [data-theme="night"] .destination-image { isolation: isolate; background: var(--paper); }
 [data-theme="night"] .destination-image img { mix-blend-mode: lighten; }

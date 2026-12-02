@@ -91,12 +91,13 @@ const fragmentSource = `
 
   void main() {
     vec2 uv = u_origin + v_uv * u_extent;
-    vec3 original = texture2D(u_photo, uv).rgb;
     float sky = openSky(uv);
     if (sky < 0.001) {
-      gl_FragColor = vec4(original, 1.0);
+      // The original photograph supplies the city, fjord and mountain ridge.
+      gl_FragColor = vec4(0.0);
       return;
     }
+    vec3 original = texture2D(u_photo, uv).rgb;
 
     // Broad folds alter the sampling coordinates of the photographed curtains.
     float fold = sin(u_time * 0.33 + uv.x * 8.0 - uv.y * 4.0);
@@ -122,7 +123,11 @@ const fragmentSource = `
     float glimmer = 0.038 * sin(u_time * 0.58 - uv.x * 7.0 + uv.y * 3.0);
     vec3 result = transported + fixedStars
       + max(signedGreen(transported), 0.0) * glimmer * sky * region * vec3(0.34, 1.0, 0.52);
-    gl_FragColor = vec4(result, 1.0);
+    // Composite the moving curtain over the photo. An empty texture emits
+    // no light, so a failed upload cannot black out the underlying sky.
+    float coverage = sky * max(region, smoothstep(0.012, 0.095,
+      max(signedGreen(original), signedGreen(offsetColor))));
+    gl_FragColor = vec4(result, coverage);
   }
 `;
 
@@ -145,7 +150,7 @@ function positionFraction(value: string | undefined) {
 
 function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const gl = canvas.getContext("webgl", {
-    alpha: false,
+    alpha: true,
     antialias: false,
     premultipliedAlpha: false,
     powerPreference: "low-power",
@@ -189,6 +194,10 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   try {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+    if (gl.getError() !== gl.NO_ERROR) {
+      dispose();
+      return;
+    }
   } catch {
     dispose();
     return;
@@ -234,6 +243,7 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     clear,
+    isHealthy: () => !gl.isContextLost() && gl.getError() === gl.NO_ERROR,
     dispose,
   };
 }
@@ -247,6 +257,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
   let renderer: ReturnType<typeof createRenderer>;
   let tried = false;
   let source = "";
+  let decodedSource = "";
   let disposed = false;
   let visible = false;
   let frame = 0;
@@ -286,8 +297,11 @@ export function initNightMotion(figure: HTMLElement): () => void {
       canvas.style.visibility = "hidden";
     }
     const sceneHidden = figure.hasAttribute("data-scene-hidden");
-    if (staticImage || sceneHidden) canvas.style.visibility = "hidden";
-    if (disposed || staticImage || sceneHidden || !visible || document.hidden || !image.naturalWidth) return;
+    if (disposed || staticImage || sceneHidden || !visible || document.hidden ||
+        !image.complete || !image.naturalWidth || decodedSource !== loadedSource) {
+      canvas.style.visibility = "hidden";
+      return;
+    }
 
     if (!tried) {
       tried = true;
@@ -295,10 +309,31 @@ export function initNightMotion(figure: HTMLElement): () => void {
     }
     if (!renderer?.resize()) return;
     renderer.draw(seconds, pointer);
+    if (!renderer.isHealthy()) {
+      canvas.style.visibility = "hidden";
+      figure.removeAttribute("data-motion-ready");
+      renderer.dispose();
+      renderer = undefined;
+      return;
+    }
     canvas.style.visibility = "visible";
     figure.setAttribute("data-motion-ready", "");
     lastDraw = performance.now();
     frame = requestAnimationFrame(render);
+  };
+  const onImageLoad = () => {
+    const loadedSource = image.currentSrc || image.src;
+    // WebP exposes its dimensions with the first bytes of the response.
+    // Upload only once the complete photograph has been decoded.
+    image.decode().then(() => {
+      if (disposed || (image.currentSrc || image.src) !== loadedSource) return;
+      decodedSource = loadedSource;
+      sync();
+    }, () => {
+      if (disposed || (image.currentSrc || image.src) !== loadedSource) return;
+      decodedSource = "";
+      sync();
+    });
   };
   const onContextLost = (event: Event) => {
     event.preventDefault();
@@ -347,7 +382,8 @@ export function initNightMotion(figure: HTMLElement): () => void {
   intersection.observe(figure);
   resize.observe(figure);
   pause.observe(figure, { attributes: true, attributeFilter: ["data-motion-paused", "data-scene-hidden"] });
-  image.addEventListener("load", sync);
+  image.addEventListener("load", onImageLoad);
+  if (image.complete && image.naturalWidth) onImageLoad();
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", sync);
   canvas.addEventListener("webglcontextlost", onContextLost);
@@ -364,7 +400,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
     intersection.disconnect();
     resize.disconnect();
     pause.disconnect();
-    image.removeEventListener("load", sync);
+    image.removeEventListener("load", onImageLoad);
     document.removeEventListener("visibilitychange", sync);
     motion.removeEventListener("change", sync);
     canvas.removeEventListener("webglcontextlost", onContextLost);
