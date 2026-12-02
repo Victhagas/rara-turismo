@@ -27,11 +27,11 @@ const experiences = [
       copy: "Entre Pienza e San Quirico d’Orcia, cada curva muda a vista. Escolham uma vila como base, parem para almoçar na outra e guardem a tarde para voltar pelas estradinhas entre os ciprestes.",
     },
     night: {
-      image: "experience-night-couple",
+      image: "veneza-grande-canal",
       place: "Veneza, Itália",
-      alt: "Luzes da ponte de Rialto refletidas no Grande Canal, sob uma lua crescente",
+      alt: "As luzes dos palácios se refletem no Grande Canal, com a cúpula da basílica da Salute ao fundo",
       title: "O Grande Canal depois do jantar.",
-      copy: "Marquem o jantar do outro lado do Grande Canal e atravessem a ponte de Rialto a pé. Na volta, peguem um vaporetto para ver os palácios iluminados da água.",
+      copy: "Depois do jantar, caminhem até a ponte da Accademia. Daqui se vê a cúpula da Salute entre os palácios. Para voltar, peguem um vaporetto e aproveitem a vista da água.",
     },
   },
   {
@@ -120,7 +120,12 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
 <section class="camila-section" id="camila" aria-labelledby="camila-heading">
   <div class="stories-shell camila-grid">
     <figure class="camila-portrait">
-      <img src={`${base}images/cam-ponte.webp`} alt="Camila à beira de um rio, com uma ponte ao fundo" width="440" height="513" loading="lazy" decoding="async" />
+      <img
+        src={`${base}images/${night ? "cam-ponte" : "tulipas"}.webp`}
+        alt={night ? "Camila à beira de um rio, com uma ponte ao fundo" : "Camila entre tulipas vermelhas e amarelas em um dia de sol"}
+        width={night ? 440 : 900} height={night ? 513 : 1597}
+        loading="lazy" decoding="async"
+      />
     </figure>
     <div class="camila-copy">
       <p class="eyebrow">Sobre a Rara</p>
@@ -272,6 +277,7 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
     gap: clamp(2.5rem, 9vw, 9rem);
   }
   .camila-portrait img { height: auto; border-radius: var(--radius); }
+  :global([data-theme="day"]) .camila-portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 73%; }
   .camila-copy > p:not(.eyebrow) { margin-top: 1.2rem; max-width: 42ch; }
   .traveler-section { padding-top: clamp(4rem, 8vw, 7rem); }
   .traveler-heading {

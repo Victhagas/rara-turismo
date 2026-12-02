@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import "../styles/day.css";
 import "../styles/night.css";
 import "../styles/environment.css";
 import RestOfPage from "./RestOfPage.astro";
@@ -15,7 +16,7 @@ const night = Astro.props.edition === "night";
 const image = (name) => `${base}images/${name}.webp`;
 const cover = night
   ? { photo: "tromso-panorama", alt: "Cortinas de aurora sobre o fiorde, com a ponte e as luzes de Tromsø à direita", place: "Tromsø, Noruega", width: 1923, height: 818 }
-  : { photo: "lago-de-como", alt: "Barco no Lago de Como, com flores em primeiro plano e a bandeira italiana na margem", place: "Lago de Como, Itália", width: 1000, height: 1778 };
+  : { photo: "lago-de-como-panorama", alt: "Águas azuis do Lago de Como com um barco de madeira, flores e a bandeira italiana junto à margem", place: "Lago de Como, Itália", width: 1902, height: 827 };
 const whatsapp = "https://wa.me/5521965094778?text=Ol%C3%A1%2C%20Rara!%20Vi%20o%20site%20de%20voc%C3%AAs%20e%20gostaria%20de%20planejar%20uma%20viagem.";
 const destinations = night ? [
   { name: "Paris", country: "França", photo: "destino-paris", alt: "A Ópera Garnier iluminada em Paris" },
@@ -24,11 +25,11 @@ const destinations = night ? [
 ] : [
   { name: "Capri", country: "Itália", photo: "capri", alt: "Rochedos dos Faraglioni e barcos no mar de Capri" },
   { name: "Colmar", country: "França", photo: "colmar", alt: "Casas coloridas e flores às margens do canal de Colmar" },
-  { name: "Cabo da Roca", country: "Portugal", photo: "cabo-da-roca", alt: "Farol no alto da falésia do Cabo da Roca" },
+  { name: "Cabo da Roca", country: "Portugal", photo: "cabo-da-roca-atlantico", alt: "Ondas do Atlântico contornam os rochedos do Cabo da Roca" },
 ];
 ---
 <!doctype html>
-<html lang="pt-BR" data-theme={night ? "night" : undefined}>
+<html lang="pt-BR" data-theme={Astro.props.edition}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -115,7 +116,9 @@ const destinations = night ? [
               {destinations.map((destination, index) => (
                 <li class="destination" id={`destino-${index + 1}`}>
                   <figure>
-                    <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
+                    <div class:list={["destination-image", { "blend-sky": destination.photo === "destino-paris" }]}>
+                      <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
+                    </div>
                     <figcaption>
                       <span class="destination-country">{destination.country}</span>
                       <span class="destination-name">{destination.name}</span>

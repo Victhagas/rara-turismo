@@ -2,9 +2,9 @@
 
 Site estático em Astro para a Rara Turismo. As rotas `/` e `/noite/` têm capas e seleções de destinos e experiências próprias. O carrossel acompanha a rolagem vertical no desktop, com setas e navegação lateral no celular.
 
-A edição diurna anima a água e a bandeira no Lago de Como. Na edição noturna, a capa é uma composição panorâmica de Tromsø criada a partir da foto anterior. A animação usa a própria textura da aurora. O céu com estrelas interativas começa no carrossel. O controle de ambiente permite pausar os efeitos, e a preferência por movimento reduzido oferece cenas estáticas.
+As capas do Lago de Como e de Tromsø são composições panorâmicas criadas com IA a partir das fotografias anteriores. A edição diurna anima a água e a bandeira na margem do lago. A animação usa a própria textura da aurora. O céu com estrelas interativas começa no carrossel. O controle de ambiente permite pausar os efeitos, e a preferência por movimento reduzido oferece cenas estáticas.
 
-Os créditos das nove fotografias editoriais estão em `public/creditos-fotograficos.html`. O retrato da Camila vem do conceito público em `rara-turismo.koreid.com.br`. A seção Viagens realizadas recebe as fotos, as legendas e os relatos aprovados em `travelerStories` de `src/components/TravelStories.astro`.
+As fontes e licenças das fotografias editoriais estão em `public/creditos-fotograficos.html`. O perfil diurno usa a foto da Camila entre as tulipas. O retrato atual da edição noturna vem do conceito público em `rara-turismo.koreid.com.br`. A seção Viagens realizadas recebe as fotos, as legendas e os relatos aprovados em `travelerStories` de `src/components/TravelStories.astro`.
 
 O botão de WhatsApp do rodapé abre a conversa com a Camila. O formulário de planejamento cria uma mensagem editável no navegador. A prévia do Pages oferece a cópia, e o build de produção também oferece abri-la no WhatsApp. O título da aba identifica a prévia. Os atalhos de telefone e Instagram estão ativos no build de produção.
 

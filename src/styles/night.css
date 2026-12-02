@@ -23,50 +23,11 @@
 }
 [data-theme="night"] .topbar-contact:hover { background: #253035; }
 
-[data-theme="night"] .hero {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  background: var(--paper);
-}
-[data-theme="night"] .hero-inner {
-  display: flex;
-  align-items: flex-end;
-  padding-block: clamp(4rem, 8svh, 7rem) clamp(4.5rem, 11svh, 7.75rem);
-}
-[data-theme="night"] .hero-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  border-radius: 0;
-}
+[data-theme="night"] .hero { isolation: isolate; background: var(--paper); }
 [data-theme="night"] .hero-photo img { object-position: 54% 52%; }
 [data-theme="night"] .hero-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
   background: linear-gradient(0deg, var(--paper), transparent 17%),
     linear-gradient(90deg, rgb(2 6 12 / 36%), transparent 65%);
-}
-[data-theme="night"] .scene-caption {
-  bottom: clamp(1.4rem, 4svh, 2.5rem);
-  right: var(--edge);
-}
-[data-theme="night"] .scene-caption span {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  text-shadow: 0 1px 7px #000;
-  font-weight: 500;
-}
-[data-theme="night"] .hero-copy {
-  position: relative;
-  z-index: 1;
-  width: min(55vw, 41rem);
-  padding: 0;
 }
 [data-theme="night"] .hero-copy h1 {
   max-width: 15ch;
@@ -82,6 +43,9 @@
 }
 [data-theme="night"] .hero-actions .button-primary:hover { background: #c3dbc9; }
 [data-theme="night"] .destinations { background: transparent; border-top: 0; }
+/* Lift only the darkest pixels of the Paris photograph to the surrounding sky. */
+[data-theme="night"] .blend-sky { isolation: isolate; background: var(--paper); }
+[data-theme="night"] .blend-sky img { mix-blend-mode: lighten; }
 [data-theme="night"] .gallery-controls button { background: rgb(12 17 26 / 65%); }
 
 @media (min-width: 992px) {
@@ -91,30 +55,9 @@
 }
 
 @media (max-width: 767px) {
-  [data-theme="night"] .hero-inner {
-    position: static;
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    min-height: 0;
-    padding: 0;
-    width: 100%;
-  }
-  [data-theme="night"] .hero-photo {
-    order: -1;
-    position: relative;
-    inset: auto;
-    height: clamp(17rem, 48svh, 33rem);
-  }
   [data-theme="night"] .hero-photo img { object-position: 76% 50%; }
   [data-theme="night"] .hero-photo::after {
     background: linear-gradient(to top, var(--paper), transparent 17%);
-  }
-  [data-theme="night"] .scene-caption { bottom: 1.1rem; }
-  [data-theme="night"] .hero-copy {
-    width: min(100%, 35rem);
-    padding: 0.85rem var(--edge) 4rem;
   }
   [data-theme="night"] .hero-copy h1 {
     max-width: 18ch;

@@ -23,7 +23,7 @@ body { position: relative; isolation: isolate; }
   white-space: nowrap;
 }
 .topbar { background: color-mix(in srgb, var(--paper) 94%, transparent); }
-.hero { background: linear-gradient(120deg, color-mix(in srgb, var(--paper) 15%, transparent), transparent); }
+
 .destinations { background: color-mix(in srgb, var(--sand) 62%, transparent); border-block: 1px solid var(--rule); }
 .scene-caption { pointer-events: none; }
 .environment-toggle {

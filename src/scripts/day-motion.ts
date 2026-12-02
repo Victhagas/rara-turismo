@@ -1,31 +1,28 @@
-// Mask coordinates are in the original 1000 × 1778 Lago de Como photo.
-const waterBehindBoat = [
-  [0, 793], [240, 789], [430, 789], [509, 785], [513, 806], [523, 822],
-  [559, 830], [620, 831], [616, 840], [514, 846], [466, 852], [400, 861],
-  [374, 869], [355, 893], [306, 899], [244, 907], [182, 915], [130, 927],
-  [106, 938], [105, 950], [76, 974], [0, 985],
-];
+// Outlines are in the pixel coordinates of the published Lake Como panorama.
+const photoWidth = 1902;
+const photoHeight = 827;
 
-const waterInFront = [
-  [0, 993], [50, 997], [59, 1020], [87, 1034], [158, 1023], [264, 1016],
-  [351, 1010], [416, 1000], [470, 987], [513, 977], [560, 961], [585, 948],
-  [597, 930], [609, 923], [617, 928], [619, 943], [638, 950], [661, 947],
-  [683, 957], [712, 959], [718, 971], [703, 992], [690, 1009], [654, 1022],
-  [637, 1045], [609, 1062], [593, 1082], [575, 1103], [554, 1128], [544, 1150],
-  [557, 1167], [579, 1179], [590, 1197], [593, 1219], [605, 1240], [617, 1256],
-  [614, 1282], [602, 1300], [581, 1325], [557, 1344], [525, 1354], [496, 1359],
-  [470, 1343], [446, 1317], [412, 1297], [374, 1284], [352, 1252], [335, 1224],
-  [308, 1217], [296, 1197], [286, 1181], [275, 1191], [263, 1232], [245, 1250],
-  [226, 1234], [210, 1223], [185, 1261], [175, 1252], [164, 1217], [151, 1195],
-  [133, 1198], [121, 1231], [116, 1282], [94, 1317], [69, 1331], [52, 1358],
-  [25, 1378], [0, 1396],
+const openWater = [
+  [0, 451], [924, 451], [1065, 452], [1280, 453], [1433, 453],
+  [1435, 474], [1370, 480], [1354, 493], [1346, 504], [1240, 507],
+  [1200, 512], [1189, 502], [1178, 505], [1176, 528], [1160, 544],
+  [1160, 562], [1179, 580], [1242, 582], [1385, 576], [1464, 568],
+  [1493, 559], [1517, 541], [1527, 534], [1536, 549], [1575, 554],
+  [1601, 558], [1591, 573], [1572, 585], [1558, 606], [1542, 631],
+  [1533, 648], [1515, 633], [1502, 640], [1494, 613], [1483, 613],
+  [1477, 638], [1469, 645], [1462, 628], [1451, 636], [1452, 649],
+  [1432, 664], [1426, 622], [1413, 622], [1408, 666], [1398, 671],
+  [1384, 675], [1374, 692], [1361, 698], [1338, 705], [1334, 725],
+  [1344, 738], [1319, 746], [1311, 765], [1294, 782], [1293, 802],
+  [1250, 800], [1246, 793], [1230, 795], [1213, 814], [1200, 827], [0, 827],
 ];
 
 const flag = [
-  [792, 389], [805, 387], [824, 392], [847, 393], [873, 398], [895, 402],
-  [913, 409], [914, 421], [911, 429], [916, 438], [916, 448], [913, 461],
-  [913, 468], [901, 465], [880, 462], [870, 457], [845, 457], [825, 459],
-  [807, 462], [791, 462],
+  [1643, 219], [1650, 222], [1654, 226], [1661, 224], [1668, 224],
+  [1677, 226], [1687, 229], [1699, 231], [1711, 235], [1723, 238],
+  [1722, 246], [1721, 252], [1724, 258], [1724, 270], [1722, 272],
+  [1713, 271], [1700, 269], [1695, 267], [1682, 266], [1673, 266],
+  [1660, 268], [1646, 270], [1643, 270],
 ];
 
 const vertexSource = `
@@ -53,55 +50,52 @@ const fragmentSource = `
 
   void main() {
     vec2 uv = (v_screen * u_view - u_offset) / u_drawn;
-    vec2 mask = texture2D(u_mask, uv).rg;
-    if (max(mask.r, mask.g) < 0.003) {
-      gl_FragColor = vec4(0.0);
-      return;
-    }
-
-    vec2 size = vec2(1000.0, 1778.0);
+    vec2 size = vec2(${photoWidth}.0, ${photoHeight}.0);
     vec2 p = uv * size;
+    vec2 mask = texture2D(u_mask, uv).rg;
     vec3 color;
     float alpha;
 
-    if (mask.r > mask.g) {
-      float depth = smoothstep(780.0, 1330.0, p.y);
-      float wave = sin(p.y * 0.054 + p.x * 0.017 - u_time * 3.5);
-      float crossing = sin(p.x * 0.026 - p.y * 0.096 + u_time * 2.6);
+    if (mask.r > 0.002) {
+      float depth = smoothstep(449.0, 827.0, p.y);
+      float wave = sin(p.y * 0.090 + p.x * 0.012 - u_time * 1.8);
+      float crossing = sin(p.x * 0.032 - p.y * 0.106 + u_time * 1.4 + 0.5 * wave);
       vec2 displacement = vec2(
-        (wave + 0.48 * crossing) * mix(1.5, 5.0, depth),
-        (0.48 * wave + crossing) * mix(0.8, 2.9, depth)
+        (wave + 0.48 * crossing) * mix(0.38, 3.5, depth),
+        (0.48 * wave + crossing) * mix(0.16, 1.9, depth)
       );
-      vec2 samplePoint = uv + displacement / size;
+      vec2 samplePoint = uv + displacement * mask.r / size;
       color = texture2D(u_photo, samplePoint).rgb;
       alpha = min(mask.r, texture2D(u_mask, samplePoint).r);
-      float highlight = smoothstep(0.5, 0.92, dot(color, vec3(0.24, 0.60, 0.16)));
-      float shimmer = sin(p.x * 0.055 + p.y * 0.048 - u_time * 3.1 + crossing * 1.5);
-      color += 0.095 * highlight * shimmer;
-    } else {
-      float looseEdge = smoothstep(792.0, 915.0, p.x);
-      float fold = p.x * 0.093 + p.y * 0.031 - u_time * 6.0;
-      float gust = 0.74 + 0.26 * sin(u_time * 1.55 + 1.0);
-      vec2 displacement = vec2(sin(fold + 0.9) * 3.1, sin(fold) * 5.1) * looseEdge * gust;
+      float highlight = smoothstep(0.60, 0.94, dot(color, vec3(0.24, 0.60, 0.16)));
+      color += 0.052 * highlight * sin(p.x * 0.072 + p.y * 0.044 - u_time * 2.3 + crossing);
+    } else if (p.x >= 1642.0 && p.x <= 1732.0 && p.y >= 214.0 && p.y <= 279.0) {
+      float looseEdge = smoothstep(1643.0, 1724.0, p.x);
+      float fold = (p.x - 1643.0) * 0.091 + (p.y - 220.0) * 0.018 - u_time * 3.2;
+      float gust = 0.65 + 0.35 * sin(u_time * 0.89 + 1.0);
+      vec2 displacement = vec2(1.65 * sin(fold + 0.85), 4.05 * sin(fold)) * looseEdge * gust;
       vec2 samplePoint = uv + displacement / size;
+      float movingCloth = texture2D(u_mask, samplePoint).g;
+      // Include the cloth's new outline and the narrow strip of hillside it uncovers.
+      alpha = max(mask.g, movingCloth);
       color = texture2D(u_photo, samplePoint).rgb;
-      alpha = min(mask.g, texture2D(u_mask, samplePoint).g);
-      color *= 1.0 + sin(fold - 0.4) * 0.16 * looseEdge * gust;
+      color *= 1.0 + 0.085 * sin(fold - 0.45) * looseEdge * gust * movingCloth;
+    } else {
+      gl_FragColor = vec4(0.0);
+      return;
     }
-
     gl_FragColor = vec4(clamp(color, 0.0, 1.0) * alpha, alpha);
   }
 `;
 
 function makeMask() {
   const canvas = document.createElement("canvas");
-  canvas.width = 600;
-  canvas.height = 1067;
+  canvas.width = photoWidth;
+  canvas.height = photoHeight;
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return null;
   context.fillStyle = "#000";
   context.fillRect(0, 0, canvas.width, canvas.height);
-  context.scale(canvas.width / 1000, canvas.height / 1778);
 
   const paint = (points: number[][], color: string, blur: string) => {
     context.filter = blur;
@@ -113,9 +107,8 @@ function makeMask() {
     context.fill();
   };
 
-  paint(waterBehindBoat, "#f00", "blur(3px)");
-  paint(waterInFront, "#f00", "blur(3px)");
-  paint(flag, "#0f0", "blur(0.9px)");
+  paint(openWater, "#f00", "blur(2px)");
+  paint(flag, "#0f0", "blur(0.5px)");
   return canvas;
 }
 
@@ -191,9 +184,13 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (!width || !height) return;
-      const dpr = Math.min(devicePixelRatio, 1.5, 1250 / Math.max(width, height));
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const density = Math.min(devicePixelRatio || 1, 3, Math.sqrt(8_300_000 / (width * height)));
+      const w = Math.max(1, Math.round(width * density));
+      const h = Math.max(1, Math.round(height * density));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
       gl.viewport(0, 0, canvas.width, canvas.height);
 
       const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
@@ -210,7 +207,7 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     return {
       resize,
       draw(seconds: number) {
-        gl.uniform1f(time, seconds % (Math.PI * 40));
+        gl.uniform1f(time, seconds % (200 * Math.PI));
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
       dispose,

@@ -1,0 +1,89 @@
+:root[data-theme="day"] {
+  --paper: #f4fafb;
+  --ink: #203e47;
+  --blue: #216587;
+  --accent: #1c5872;
+  --lake-paper: #eaf7fb;
+  --lake-shore: #d9eff8;
+  background-color: var(--lake-paper);
+  color: var(--ink);
+}
+
+[data-theme="day"] .hero-inner { align-items: center; }
+[data-theme="day"] .hero-photo {
+  /* Let the fixed breeze pass above the landscape while the copy stays in front. */
+  z-index: -2;
+  background-color: var(--lake-shore);
+}
+[data-theme="day"] .hero-photo img { object-position: 78% 48%; }
+[data-theme="day"] .hero-photo::after {
+  background:
+    linear-gradient(to top, var(--lake-shore), transparent 9%),
+    linear-gradient(90deg, rgb(232 249 252 / 83%), rgb(231 247 251 / 68%) 29%, rgb(231 247 251 / 22%) 51%, transparent 68%);
+}
+[data-theme="day"] .hero-copy h1 {
+  color: #12394a;
+  font-size: clamp(3.2rem, 5.05vw, 5.3rem);
+  line-height: 0.99;
+  text-wrap: pretty;
+}
+[data-theme="day"] .hero-description {
+  color: #173d4c;
+  max-width: 39ch;
+  font-size: clamp(1rem, 1.35vw, 1.15rem);
+  line-height: 1.52;
+}
+[data-theme="day"] .scene-caption span {
+  padding: 0.35rem 0.65rem;
+  border-radius: 100vmax;
+  background-color: rgb(8 34 45 / 75%);
+  text-shadow: none;
+}
+[data-theme="day"] .destinations {
+  background: rgb(177 220 237 / 32%);
+  border-top: 0;
+  border-bottom-color: rgb(54 117 135 / 13%);
+}
+[data-theme="day"] .gallery-controls button { background: rgb(243 252 255 / 60%); }
+
+@media (min-width: 992px) {
+  [data-theme="day"] .hero-copy { width: min(53vw, 49rem); }
+  [data-theme="day"] .hero-copy h1 span { display: block; }
+}
+
+@media (max-width: 767px) {
+  [data-theme="day"] .hero-inner { align-items: stretch; }
+  [data-theme="day"] .hero-photo img { object-position: 88% 50%; }
+  [data-theme="day"] .hero-photo::after {
+    background: linear-gradient(to top, var(--lake-paper), transparent 14%);
+  }
+  [data-theme="day"] .hero-copy h1 {
+    max-width: 18ch;
+    font-size: clamp(2.65rem, 8.7vw, 3.65rem);
+  }
+}
+
+/* Give tall tablets a landscape photograph large enough to show the entire lakeshore. */
+@media (min-width: 768px) and (max-width: 1100px) and (max-aspect-ratio: 1/1) {
+  [data-theme="day"] .hero-inner {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding: 0;
+  }
+  [data-theme="day"] .hero-photo {
+    order: -1;
+    position: relative;
+    inset: auto;
+    height: clamp(22rem, 51svh, 40rem);
+  }
+  [data-theme="day"] .hero-photo::after {
+    background: linear-gradient(to top, var(--lake-paper), transparent 12%);
+  }
+  [data-theme="day"] .hero-copy {
+    width: min(100%, 47rem);
+    margin-block: auto;
+    padding: 1.25rem var(--edge) 4rem;
+  }
+  [data-theme="day"] .hero-copy h1 { max-width: 23ch; }
+}

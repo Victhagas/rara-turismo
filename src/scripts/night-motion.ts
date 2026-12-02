@@ -22,6 +22,7 @@ const fragmentSource = `
   uniform vec2 u_texel;
   uniform float u_time;
   uniform vec3 u_pointer;
+  uniform vec2 u_trail;
 
   float signedGreen(vec3 color) {
     return color.g - dot(color.rb, vec2(0.5));
@@ -59,13 +60,39 @@ const fragmentSource = `
     );
   }
 
+  float openSky(vec2 uv) {
+    // Fade the motion out above the snowy ridgeline, including the low saddle at center.
+    float limit = 0.632 - 0.022 * smoothstep(0.46, 0.65, uv.x)
+      - 0.104 * smoothstep(0.76, 0.96, uv.x);
+    return 1.0 - smoothstep(limit - 0.085, limit, uv.y);
+  }
+
+  vec2 brushOffset(out float density) {
+    // Measure radii in screen space so the brush stays round in either crop.
+    vec2 aspect = vec2(u_extent.x * u_texel.y / (u_extent.y * u_texel.x), 1.0);
+    vec2 leading = (v_uv - u_pointer.xy) * aspect;
+    vec2 trailing = (v_uv - u_trail) * aspect;
+    float radius = clamp(aspect.x * 0.17, 0.115, 0.18);
+    float spread = 0.5 / (radius * radius);
+    float radiusSquared = dot(leading, leading) * spread;
+    float press = exp(-radiusSquared);
+    float wake = exp(-dot(trailing, trailing) * spread * 1.35);
+    // Inverse texture mapping samples towards the pointer to push the visible folds
+    // away from it. The longer-lived contact also carries the curtain during a stroke.
+    vec2 stroke = clamp((u_pointer.xy - u_trail) * aspect, vec2(-radius), vec2(radius));
+    vec2 offset = 0.54 * press * leading + 0.09 * wake * trailing + 0.32 * wake * stroke;
+    // As the curtain spreads around the brush, fewer luminous filaments occupy
+    // its center. Model the local change in density along with the displacement.
+    density = 1.0 - u_pointer.z * 0.86 * press * max(0.0, 1.0 - 0.45 * radiusSquared);
+    return -offset * u_extent / aspect * u_pointer.z;
+  }
+
   void main() {
     vec2 uv = u_origin + v_uv * u_extent;
-    // Follow the distant ridge of this panorama. Snow, buildings and water are all held still.
-    float ridge = mix(0.65, 0.54, smoothstep(0.80, 0.96, uv.x));
-    float sky = 1.0 - smoothstep(ridge - 0.055, ridge, uv.y);
+    vec3 original = texture2D(u_photo, uv).rgb;
+    float sky = openSky(uv);
     if (sky < 0.001) {
-      gl_FragColor = vec4(0.0);
+      gl_FragColor = vec4(original, 1.0);
       return;
     }
 
@@ -74,28 +101,23 @@ const fragmentSource = `
     float ripple = sin(u_time * 0.57 - uv.x * 16.0 + uv.y * 5.0);
     vec2 displacement = vec2(0.0075 * fold + 0.0020 * ripple,
       0.006 * sin(u_time * 0.37 + uv.x * 10.5 + uv.y * 2.5));
-    vec2 cursorDistance = (v_uv - u_pointer.xy) * u_extent;
-    cursorDistance.x *= 2.35;
-    float touch = exp(-dot(cursorDistance, cursorDistance) * 15.0) * u_pointer.z;
-    displacement.x += (u_pointer.x - 0.5) * 0.042 * touch;
-    displacement.y += (u_pointer.y - 0.42) * 0.030 * touch;
 
     // Use one continuous mapping across the entire sky. A per-pixel colour key
     // can cut little holes where a green filament turns white or purple.
     float region = curtainRegion(uv);
-    if (region < 0.001) {
-      gl_FragColor = vec4(0.0);
-      return;
-    }
     vec2 edge = smoothstep(vec2(0.0), vec2(0.025), min(uv, 1.0 - uv));
-    vec2 sampleUV = uv + displacement * sky * region * edge;
-    vec3 original = texture2D(u_photo, uv).rgb;
+    float density;
+    vec2 brush = brushOffset(density);
+    vec2 offset = (displacement * region + brush) * sky * edge;
+    vec2 sampleUV = uv + offset * openSky(uv + offset);
     vec3 offsetColor = texture2D(u_photo, sampleUV).rgb;
     vec3 transported = offsetColor - starLight(sampleUV, offsetColor);
     vec3 fixedStars = starLight(uv, original);
     float glimmer = 0.038 * sin(u_time * 0.58 - uv.x * 7.0 + uv.y * 3.0);
-    vec3 result = transported + fixedStars + max(signedGreen(transported), 0.0) * glimmer * vec3(0.34, 1.0, 0.52);
-    gl_FragColor = vec4(result, smoothstep(0.0, 0.12, sky));
+    vec3 nightFloor = min(transported, vec3(0.025, 0.035, 0.05));
+    vec3 luminous = (transported - nightFloor) * mix(1.0, density, sky);
+    vec3 result = nightFloor + luminous + fixedStars + max(signedGreen(luminous), 0.0) * glimmer * sky * region * vec3(0.34, 1.0, 0.52);
+    gl_FragColor = vec4(result, 1.0);
   }
 `;
 
@@ -118,7 +140,7 @@ function positionFraction(value: string | undefined) {
 
 function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const gl = canvas.getContext("webgl", {
-    alpha: true,
+    alpha: false,
     antialias: false,
     premultipliedAlpha: false,
     powerPreference: "low-power",
@@ -170,6 +192,7 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const extent = gl.getUniformLocation(program, "u_extent");
   const time = gl.getUniformLocation(program, "u_time");
   const cursor = gl.getUniformLocation(program, "u_pointer");
+  const trail = gl.getUniformLocation(program, "u_trail");
   gl.uniform2f(gl.getUniformLocation(program, "u_texel"), 1 / image.naturalWidth, 1 / image.naturalHeight);
   const clear = () => gl.clear(gl.COLOR_BUFFER_BIT);
 
@@ -196,9 +219,10 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
       gl.uniform2f(extent, extentX, extentY);
       return true;
     },
-    draw(seconds: number, pointer: { x: number; y: number; strength: number }) {
+    draw(seconds: number, pointer: { x: number; y: number; strength: number; trailX: number; trailY: number }) {
       gl.uniform1f(time, seconds);
       gl.uniform3f(cursor, pointer.x, pointer.y, pointer.strength);
+      gl.uniform2f(trail, pointer.trailX, pointer.trailY);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     },
     clear,
@@ -219,16 +243,23 @@ export function initNightMotion(figure: HTMLElement): () => void {
   let visible = false;
   let frame = 0;
   let lastDraw = 0;
+  let interactiveUntil = 0;
   let seconds = 0;
-  const pointer = { x: 0.5, y: 0.3, strength: 0 };
+  const pointer = { x: 0.5, y: 0.3, strength: 0, trailX: 0.5, trailY: 0.3 };
   const targetPointer = { x: 0.5, y: 0.3, strength: 0 };
 
   const render = (now: number) => {
-    if (now - lastDraw >= 1000 / 30 - 1) {
-      seconds += Math.min((now - lastDraw) / 1000, 0.07);
-      pointer.x += (targetPointer.x - pointer.x) * 0.12;
-      pointer.y += (targetPointer.y - pointer.y) * 0.12;
-      pointer.strength += (targetPointer.strength - pointer.strength) * 0.10;
+    const interactive = now < interactiveUntil;
+    if (now - lastDraw >= 1000 / (interactive ? 60 : 30) - 1) {
+      const delta = Math.min((now - lastDraw) / 1000, 0.08);
+      seconds += delta;
+      const follow = 1 - Math.exp(-delta * 18);
+      const settle = 1 - Math.exp(-delta * 5);
+      pointer.x += (targetPointer.x - pointer.x) * follow;
+      pointer.y += (targetPointer.y - pointer.y) * follow;
+      pointer.trailX += (pointer.x - pointer.trailX) * settle;
+      pointer.trailY += (pointer.y - pointer.trailY) * settle;
+      pointer.strength += (targetPointer.strength - pointer.strength) * (targetPointer.strength ? follow : settle);
       renderer?.draw(seconds, pointer);
       lastDraw = now;
     }
@@ -271,7 +302,10 @@ export function initNightMotion(figure: HTMLElement): () => void {
     tried = false;
     sync();
   };
-  const resetPointer = () => { targetPointer.strength = 0; };
+  const resetPointer = () => {
+    if (targetPointer.strength) interactiveUntil = performance.now() + 750;
+    targetPointer.strength = 0;
+  };
   const onPointer = (event: PointerEvent) => {
     if (!visible || motion.matches || figure.hasAttribute("data-motion-paused")) return;
     const bounds = image.getBoundingClientRect();
@@ -282,9 +316,17 @@ export function initNightMotion(figure: HTMLElement): () => void {
       resetPointer();
       return;
     }
+    if (targetPointer.strength === 0 && pointer.strength < 0.01) {
+      pointer.x = pointer.trailX = x;
+      pointer.y = pointer.trailY = y;
+    }
     targetPointer.x = x;
     targetPointer.y = y;
     targetPointer.strength = 1;
+    interactiveUntil = performance.now() + 750;
+  };
+  const endTouch = (event: PointerEvent) => {
+    if (event.pointerType === "touch") resetPointer();
   };
 
   const intersection = new IntersectionObserver(([entry]) => {
@@ -302,6 +344,9 @@ export function initNightMotion(figure: HTMLElement): () => void {
   canvas.addEventListener("webglcontextlost", onContextLost);
   canvas.addEventListener("webglcontextrestored", onContextRestored);
   window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("pointerdown", onPointer, { passive: true });
+  window.addEventListener("pointerup", endTouch, { passive: true });
+  window.addEventListener("pointercancel", resetPointer);
   document.documentElement.addEventListener("pointerleave", resetPointer);
 
   return () => {
@@ -316,9 +361,13 @@ export function initNightMotion(figure: HTMLElement): () => void {
     canvas.removeEventListener("webglcontextlost", onContextLost);
     canvas.removeEventListener("webglcontextrestored", onContextRestored);
     window.removeEventListener("pointermove", onPointer);
+    window.removeEventListener("pointerdown", onPointer);
+    window.removeEventListener("pointerup", endTouch);
+    window.removeEventListener("pointercancel", resetPointer);
     document.documentElement.removeEventListener("pointerleave", resetPointer);
     renderer?.clear();
     renderer?.dispose();
+    canvas.style.visibility = "hidden";
     figure.removeAttribute("data-motion-ready");
   };
 }

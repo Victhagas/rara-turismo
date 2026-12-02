@@ -180,13 +180,13 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
     context.translate(x, y);
     context.rotate(rotation);
     context.scale(1, 0.4 + Math.abs(Math.cos(rotation * 0.7)) * 0.6);
-    context.fillStyle = index % 3 === 0 ? `rgba(167,124,70,${alpha})` : `rgba(104,127,83,${alpha})`;
+    context.fillStyle = index % 3 === 0 ? `rgba(61,142,57,${alpha})` : `rgba(35,125,76,${alpha})`;
     context.beginPath();
     context.moveTo(-size, 0);
     context.bezierCurveTo(-size * 0.1, -size * 0.65, size * 0.7, -size * 0.52, size, 0);
     context.bezierCurveTo(size * 0.18, size * 0.45, -size * 0.65, size * 0.6, -size, 0);
     context.fill();
-    context.strokeStyle = `rgba(72,94,57,${alpha * 0.7})`;
+    context.strokeStyle = `rgba(27,84,53,${alpha * 0.75})`;
     context.lineWidth = 0.55;
     context.beginPath();
     context.moveTo(-size * 0.75, 0);
@@ -225,7 +225,7 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
       if (opacity < 0.005) continue;
       const x = width * (-0.12 + local * 1.28) + breeze * (0.5 + seed(index) * 0.5);
       const y = height * (0.16 + seed(index + 31) * 0.7) + Math.sin(time * 0.75 + index * 2) * 25 + lift - local * height * 0.12;
-      drawLeaf(x, y, 8 + seed(index + 8) * 7, time * 0.48 + index * 1.4, opacity * 0.4, index);
+      drawLeaf(x, y, 8 + seed(index + 8) * 7, time * 0.48 + index * 1.4, opacity * 0.65, index);
     }
   };
 
