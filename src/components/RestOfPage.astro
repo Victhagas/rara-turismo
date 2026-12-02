@@ -5,10 +5,9 @@ interface Props {
   base: string;
   footer?: boolean;
   review?: boolean;
-  night?: boolean;
 }
 
-const { whatsapp, base, footer = false, review = false, night = false } = Astro.props;
+const { whatsapp, base, footer = false, review = false } = Astro.props;
 const contact = (href: string) => review ? { "aria-disabled": "true" } : { href };
 const address = "R. Prudente de Morais, 1378 — Ipanema, Rio de Janeiro — RJ, 22041-040";
 const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(`Rara Turismo, ${address}`)}&output=embed`;
@@ -31,11 +30,11 @@ const questions = [
 ---
 
 {footer ? (
-  <footer class="contact">
+  <footer class="contact" id="contato" aria-labelledby="contact-title">
     <div class="section-shell contact-inner">
-      <h2>Vamos conversar sobre sua viagem?</h2>
-      <p class="contact-copy">Mande uma mensagem com o que você já sabe da viagem. Pode ser só uma ideia de destino.</p>
-      <a class="button button-primary contact-button" {...contact(whatsapp)}>Chamar no WhatsApp</a>
+      <h2 id="contact-title">Fale com a Camila.</h2>
+      <p class="contact-copy">Já tem um lugar em mente ou ainda está escolhendo? Conta para a Camila pelo WhatsApp.</p>
+      <a class="button button-primary contact-button" href={whatsapp} target="_blank" rel="noopener">Chamar no WhatsApp</a>
       <div class="contact-meta">
         <div class="footer-address">
           <a class="footer-brand" href="#topo">
@@ -43,38 +42,25 @@ const questions = [
           </a>
           <p>{address}</p>
         </div>
-        <a {...contact("https://www.instagram.com/raraturismo/")}>Instagram</a>
+        <div class="footer-links">
+          <a {...contact("https://www.instagram.com/raraturismo/")}>Instagram</a>
+          <a href={`${base}creditos-fotograficos.html`}>Créditos fotográficos</a>
+        </div>
       </div>
     </div>
   </footer>
 ) : (
   <>
     <section class="section-shell services" aria-labelledby="services-title">
-      <p class="eyebrow">Serviços</p>
-      <h2 id="services-title">Como a gente pode ajudar na sua viagem</h2>
-      <ol class="service-list">
+      <h2 id="services-title">O que a Rara organiza</h2>
+      <ul class="service-list">
         {services.map(([name, description]) => (
           <li>
             <h3>{name}</h3>
             <p>{description}</p>
           </li>
         ))}
-      </ol>
-    </section>
-
-    <section class="planning" aria-labelledby="planning-title">
-      <div class="section-shell planning-inner">
-        <figure class="planning-image">
-          <img src={`${base}images/${night ? "bangkok" : "tulipas"}.webp`} alt={night ? "Wat Arun ao entardecer em Bangkok" : "Mulher de casaco caminhando em um campo de tulipas"} width="900" height="1597" loading="lazy" decoding="async" />
-        </figure>
-        <div class="planning-copy">
-          <p class="eyebrow">Planejamento</p>
-          <h2 id="planning-title">Como a gente monta seu roteiro</h2>
-          <p>Primeiro, a gente conversa sobre quem vai viajar, que tipo de hotel vocês preferem e quanto tempo livre querem ter.</p>
-          <p>Depois, organizamos o roteiro dia a dia. Se surgir um imprevisto durante a viagem, nossa equipe atende a qualquer hora.</p>
-          <p>Antes de viajar, você recebe um site só da sua viagem, com os vouchers em PDF, o roteiro de cada dia e dicas do destino.</p>
-        </div>
-      </div>
+      </ul>
     </section>
 
     <TripBrief {review} />
@@ -91,7 +77,7 @@ const questions = [
       </div>
     </section>
 
-    <section class="section-shell location" aria-labelledby="location-title">
+    <section class="section-shell location" id="agencia" aria-labelledby="location-title">
       <div>
         <div class="location-heading">
           <h2 id="location-title">Onde estamos</h2>
@@ -124,7 +110,7 @@ const questions = [
   }
 
   .services, .location {
-    padding-block: clamp(6.5rem, 10vw, 9rem);
+    padding-block: clamp(4rem, 7.5vw, 7rem);
   }
 
   .services h2 { max-width: 42rem; }
@@ -153,37 +139,10 @@ const questions = [
     font: 500 clamp(1.5rem, 3vw, 1.875rem)/1.07 var(--display);
   }
 
-  .service-list li p, details p, .planning-copy > p:not(.eyebrow) {
+  .service-list li p, details p {
     color: color-mix(in srgb, var(--ink) 78%, var(--paper));
   }
 
-
-  .planning { background: color-mix(in srgb, var(--sand) 62%, transparent); }
-
-  .planning-inner, .location {
-    display: grid;
-    grid-template-columns: 5fr 6fr;
-    align-items: center;
-    gap: clamp(2.5rem, 6vw, 5rem);
-  }
-
-  .planning-inner { padding-block: clamp(6.5rem, 12vw, 10rem); }
-
-  .planning-image {
-    overflow: hidden;
-    border-radius: var(--radius);
-    width: 100%;
-    aspect-ratio: 9 / 14;
-    max-height: 85svh;
-  }
-
-  .planning-image img { height: 100%; object-fit: cover; }
-
-  .planning-copy > p:not(.eyebrow) {
-    margin-top: 1.5rem;
-    font-size: 1.125rem;
-    line-height: 1.65;
-  }
 
   .faq { max-width: 48rem; padding-block: 6rem; }
   .faq-list { margin-top: 2.5rem; }
@@ -206,6 +165,8 @@ const questions = [
   details p { margin-top: 1rem; }
 
   .location {
+    display: grid;
+    gap: clamp(2rem, 6vw, 5rem);
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
@@ -237,17 +198,19 @@ const questions = [
 
   .location iframe {
     width: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 3;
     border: 0;
     border-radius: var(--radius);
     background: var(--sand);
     filter: grayscale(1);
   }
 
+  :global([data-theme="night"]) .location iframe { filter: invert(0.9) hue-rotate(180deg) saturate(0.3); }
+
   .contact { color: var(--panel-light); background: color-mix(in srgb, var(--panel-dark) 82%, transparent); }
-  .contact-inner { padding-block: 7rem; }
+  .contact-inner { padding-block: clamp(4.5rem, 9vw, 7rem); }
   .contact h2 { max-width: 48rem; font-size: clamp(3rem, 7vw, 4.5rem); }
-  .contact-copy { margin-top: 1.5rem; font-size: 1.125rem; opacity: 0.82; }
+  .contact-copy { max-width: 42ch; margin-top: 1.5rem; font-size: 1.125rem; opacity: 0.82; }
   .contact-button { margin-top: 2.5rem; border-radius: 999px; padding: 1rem 1.75rem; color: #423d3d; background: var(--gold); }
   .contact-button:not([aria-disabled="true"]):hover { background: color-mix(in srgb, var(--gold) 85%, white); }
 
@@ -256,11 +219,12 @@ const questions = [
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    margin-top: 6rem;
+    margin-top: clamp(3.5rem, 8vw, 6rem);
     padding-top: 2rem;
     border-top: 1px solid color-mix(in srgb, var(--panel-light) 24%, transparent);
     font-size: 0.875rem;
   }
+  .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem 1.25rem; }
   .footer-address { display: flex; align-items: center; gap: 1rem; }
   .footer-brand { flex: 0 0 5.5rem; }
   .footer-brand img { height: auto; }
@@ -270,7 +234,7 @@ const questions = [
 
   @media (max-width: 767px) {
     .service-list li { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
-    .planning-inner, .location { grid-template-columns: minmax(0, 1fr); }
+    .location { grid-template-columns: minmax(0, 1fr); }
     .contact-meta { flex-direction: column; align-items: start; }
   }
 

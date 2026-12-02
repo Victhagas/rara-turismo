@@ -2,52 +2,76 @@
 interface Props {
   base: string;
   night: boolean;
-  whatsapp: string;
-  review: boolean;
 }
 
-const { base, night, whatsapp, review } = Astro.props;
-const contact = review ? { "aria-disabled": "true" } : { href: whatsapp };
-const photos = night
-  ? [
-      { file: "tromso", destination: "Tromsø, Noruega", alt: "Aurora boreal verde sobre a cidade iluminada de Tromsø" },
-      { file: "bangkok", destination: "Bangkok, Tailândia", alt: "O templo Wat Arun iluminado pelo pôr do sol em Bangkok" },
-    ]
-  : [
-      { file: "capri", destination: "Capri, Itália", alt: "Rochas dos Faraglioni e barcos no mar azul de Capri" },
-      { file: "colmar", destination: "Colmar, França", alt: "Casas coloridas ao longo do canal de Colmar" },
-      { file: "cam-bicicleta", destination: "De bicicleta pelos Países Baixos", alt: "Camila durante um passeio de bicicleta nos Países Baixos" },
-      { file: "cam-coliseu", destination: "Roma, Itália", alt: "Camila em frente ao Coliseu, em Roma" },
-    ];
-const trips = [
+interface TravelerStory {
+  destination: string;
+  traveler: string;
+  quote: string;
+  photos: { file: string; alt: string; caption?: string }[];
+}
+
+// Add the travelers' own words and photos together when their materials arrive.
+const travelerStories: TravelerStory[] = [];
+const { base, night } = Astro.props;
+
+const experiences = [
   {
     id: "a-dois",
     label: "A dois",
-    title: "Tempo para passear sem pressa.",
-    description: "Uma cidade que vocês querem conhecer, um hotel que dá vontade de ficar ou alguns dias perto do mar. O roteiro começa pelo que os dois gostam de fazer.",
-    detail: "Passeios, hotéis e tempo livre na medida de vocês.",
-    photo: photos[0],
-    secondPhoto: photos[1],
+    day: {
+      image: "experience-day-couple",
+      place: "Val d’Orcia, Itália",
+      alt: "Uma fileira de ciprestes acompanha a curva suave de uma colina na Toscana",
+      title: "De uma vila a outra.",
+      copy: "Entre Pienza e San Quirico d’Orcia, cada curva muda a vista. Escolham uma vila como base, parem para almoçar na outra e guardem a tarde para voltar pelas estradinhas entre os ciprestes.",
+    },
+    night: {
+      image: "experience-night-couple",
+      place: "Veneza, Itália",
+      alt: "Luzes da ponte de Rialto refletidas no Grande Canal, sob uma lua crescente",
+      title: "O Grande Canal depois do jantar.",
+      copy: "Marquem o jantar do outro lado do Grande Canal e atravessem a ponte de Rialto a pé. Na volta, peguem um vaporetto para ver os palácios iluminados da água.",
+    },
   },
   {
     id: "em-familia",
     label: "Em família",
-    title: "Uma viagem que funciona para todos.",
-    description: "Quem vai viajar? As idades, os horários e o jeito de cada um ajudam a escolher os passeios e a organizar os dias, com espaço para descansar.",
-    detail: "Um plano que leva em conta adultos e crianças.",
-    photo: photos[1],
-    secondPhoto: photos[2] ?? photos[0],
+    day: {
+      image: "experience-day-family",
+      place: "Amboseli, Quênia",
+      alt: "Elefantes adultos e filhotes caminham pela savana de Amboseli",
+      title: "De binóculo, à procura dos elefantes.",
+      copy: "Em Amboseli, vale olhar duas vezes. Atrás de um elefante adulto pode aparecer um filhote que ninguém tinha visto. A gente ajuda a escolher um passeio com duração adequada à idade das crianças.",
+    },
+    night: {
+      image: "experience-night-family",
+      place: "Viena, Áustria",
+      alt: "Luzes da roda-gigante do Prater desenham um arco colorido sobre as árvores",
+      title: "Ver a cidade lá do alto.",
+      copy: "No Prater, dá para começar pelos brinquedos e deixar a roda-gigante para quando as luzes de Viena acenderem. Do alto, as crianças podem tentar reconhecer os lugares por onde passaram.",
+    },
   },
   {
     id: "com-amigos",
     label: "Com amigos",
-    title: "Juntar a turma também faz parte.",
-    description: "Cada pessoa chega com uma ideia. A gente ajuda a combinar os destinos, os lugares para ficar e os passeios, para vocês aproveitarem o tempo juntos.",
-    detail: "Decisões em grupo, com ajuda para organizar.",
-    photo: photos[0],
-    secondPhoto: photos[3] ?? photos[1],
+    day: {
+      image: "experience-day-friends",
+      place: "Dubrovnik, Croácia",
+      alt: "Um caiaque atravessa uma enseada de água verde entre paredões de pedra",
+      title: "Uma manhã de remo com a turma.",
+      copy: "De caiaque, vocês veem as muralhas de Dubrovnik pelo lado do mar. Combinem com o guia um percurso confortável para quem vai remar pela primeira vez e deixem o almoço marcado na cidade antiga.",
+    },
+    night: {
+      image: "experience-night-friends",
+      place: "Taipé, Taiwan",
+      alt: "Pessoas diante das barracas do mercado de Raohe e da fachada iluminada do templo de Ciyou",
+      title: "Um jantar de barraca em barraca.",
+      copy: "No mercado de Raohe, cada amigo escolhe algo para dividir. Comecem pelos pãezinhos de pimenta assados na entrada e guardem espaço para descobrir os espetinhos das outras barracas.",
+    },
   },
 ];
+const trips = experiences.map((experience) => ({ ...experience, scene: night ? experience.night : experience.day }));
 ---
 
 <section class="stories-section" id="experiencias" aria-labelledby="stories-heading" data-travel-stories>
@@ -57,83 +81,83 @@ const trips = [
         <p class="eyebrow">Experiências</p>
         <h2 id="stories-heading">Como você quer viajar?</h2>
       </div>
-      <p>O destino é uma parte da escolha. Com quem você vai e como quer passar os dias também entram no roteiro.</p>
+      <div class="story-tabs" role="tablist" aria-label="Com quem você vai viajar">
+        {trips.map((trip, index) => (
+          <button
+            type="button"
+            role="tab"
+            id={`story-tab-${trip.id}`}
+            aria-controls={`story-panel-${trip.id}`}
+            aria-selected={index === 0 ? "true" : "false"}
+            tabindex={index === 0 ? 0 : -1}
+          >{trip.label}</button>
+        ))}
+      </div>
     </div>
 
-    <div class="story-tabs" role="tablist" aria-label="Com quem você vai viajar">
-      {trips.map((trip, index) => (
-        <button
-          type="button"
-          role="tab"
-          id={`story-tab-${trip.id}`}
-          aria-controls={`story-panel-${trip.id}`}
-          aria-selected={index === 0 ? "true" : "false"}
-          tabindex={index === 0 ? 0 : -1}
-        >{trip.label}</button>
-      ))}
-    </div>
-
-    {trips.map((trip, index) => (
+    {trips.map(({ id, scene }, index) => (
       <div
         class="story-panel"
-        id={`story-panel-${trip.id}`}
+        id={`story-panel-${id}`}
         role="tabpanel"
-        aria-labelledby={`story-tab-${trip.id}`}
+        aria-labelledby={`story-tab-${id}`}
         tabindex="0"
         hidden={index !== 0}
       >
-        <figure class="story-primary">
-          <img src={`${base}images/${trip.photo.file}.webp`} alt={trip.photo.alt} loading="lazy" decoding="async" />
-          <figcaption>{trip.photo.destination}</figcaption>
+        <figure>
+          <img src={`${base}images/${scene.image}.webp`} alt={scene.alt} loading="lazy" decoding="async" />
         </figure>
-        <div class="story-detail">
-          <div class="story-copy">
-            <h3>{trip.title}</h3>
-            <p>{trip.description}</p>
-            <p class="story-note">{trip.detail}</p>
-          </div>
-          <figure class="story-secondary">
-            <img src={`${base}images/${trip.secondPhoto.file}.webp`} alt={trip.secondPhoto.alt} loading="lazy" decoding="async" />
-            <figcaption>{trip.secondPhoto.destination}</figcaption>
-          </figure>
+        <div class="story-copy">
+          <p class="story-place">{scene.place}</p>
+          <h3>{scene.title}</h3>
+          <p class="story-description">{scene.copy}</p>
         </div>
       </div>
     ))}
-
-    <aside class="traveler-notes" aria-labelledby="traveler-notes-title">
-      <div class="note-mark" aria-hidden="true">
-        <img src={`${base}brand/monogram.svg`} alt="" width="89" height="47" loading="lazy" />
-      </div>
-      <div>
-        <p class="eyebrow">Quem viajou com a Rara</p>
-        <h3 id="traveler-notes-title">As histórias de quem viajou vêm aqui.</h3>
-        <p>A seleção de fotos e relatos dos clientes está sendo preparada com a Camila.</p>
-      </div>
-    </aside>
   </div>
 </section>
 
 <section class="camila-section" id="camila" aria-labelledby="camila-heading">
   <div class="stories-shell camila-grid">
     <figure class="camila-portrait">
-      {night ? (
-        <div class="portrait-placeholder">
-          <span class="portrait-outline" aria-hidden="true"></span>
-          <img src={`${base}brand/logo-light.svg`} alt="" width="201" height="83" loading="lazy" />
-          <span class="photo-pending">Retrato noturno da Camila em seleção</span>
-        </div>
-      ) : (
-        <img class="camila-photo" src={`${base}images/cam-ponte.webp`} alt="Camila Carvalho durante uma viagem" loading="lazy" decoding="async" />
-      )}
-      <figcaption>Camila Carvalho · Rara Turismo</figcaption>
+      <img src={`${base}images/cam-ponte.webp`} alt="Camila à beira de um rio, com uma ponte ao fundo" width="440" height="513" loading="lazy" decoding="async" />
     </figure>
     <div class="camila-copy">
-      <p class="eyebrow">Por trás da Rara</p>
-      <h2 id="camila-heading">Converse com a Camila Carvalho.</h2>
-      <p>Conte o que você já imagina, o que ainda precisa decidir e o que faz diferença na sua viagem.</p>
-      <p>À frente da Rara, a Camila acompanha o planejamento até a volta para casa. Pode chegar com tudo planejado ou só com vontade de viajar.</p>
-      <a class="button button-primary" {...contact}>Falar com a Camila</a>
+      <p class="eyebrow">Sobre a Rara</p>
+      <h2 id="camila-heading">Camila Carvalho</h2>
+      <p>Se você acompanha a Rara no Instagram, já conhece o rosto da Camila. É ela quem mostra os lugares por onde passa e conta como foi cada roteiro.</p>
+      <p>Na agência em Ipanema, a conversa começa pelo que você quer fazer. A Camila ajuda a escolher onde ficar, a organizar os dias e segue por perto até a volta para casa.</p>
     </div>
+  </div>
+</section>
+
+<section class="traveler-section" id="relatos" aria-labelledby="traveler-heading">
+  <div class="stories-shell">
+    <div class="traveler-heading">
+      <h2 id="traveler-heading">Viagens realizadas</h2>
+      {travelerStories.length === 0 && (
+        <p>Em breve, fotos e relatos de quem viajou com a Rara.</p>
+      )}
+    </div>
+    {travelerStories.map((story) => (
+      <article class="traveler-story">
+        <div>
+          <h3>{story.destination}</h3>
+          <figure>
+            <blockquote>{story.quote}</blockquote>
+            <figcaption>{story.traveler}</figcaption>
+          </figure>
+        </div>
+        <div class="traveler-photos">
+          {story.photos.map((photo) => (
+            <figure>
+              <img src={`${base}images/${photo.file}`} alt={photo.alt} loading="lazy" decoding="async" />
+              {photo.caption && <figcaption>{photo.caption}</figcaption>}
+            </figure>
+          ))}
+        </div>
+      </article>
+    ))}
   </div>
 </section>
 
@@ -142,6 +166,17 @@ const trips = [
   if (stories) {
     const tabs = [...stories.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const panels = [...stories.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    // Give the next two photos time to decode as the traveler approaches the tabs.
+    const nearby = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      for (const img of stories.querySelectorAll<HTMLImageElement>(".story-panel img")) {
+        img.loading = "eager";
+        img.decode().catch(() => {});
+      }
+      nearby.disconnect();
+    }, { rootMargin: "300px" });
+    nearby.observe(stories);
+
     const selectTab = (selected: HTMLButtonElement, focus = false) => {
       for (const tab of tabs) {
         const active = tab === selected;
@@ -153,6 +188,9 @@ const trips = [
       }
       if (focus) selected.focus();
     };
+
+    const linkedTab = tabs.find((tab) => "#" + tab.id === location.hash);
+    if (linkedTab) selectTab(linkedTab);
 
     tabs.forEach((tab, index) => {
       tab.addEventListener("click", () => selectTab(tab));
@@ -173,123 +211,91 @@ const trips = [
 </script>
 
 <style>
-  .stories-section, .camila-section {
-    position: relative;
-    padding-block: clamp(5.5rem, 10vw, 9rem);
-    scroll-margin-top: var(--header-height);
-  }
-
-  .stories-section { border-top: 1px solid var(--rule); }
-  .stories-shell { width: min(calc(100% - 2.5rem), 72rem); margin-inline: auto; }
-
-  .stories-heading {
-    display: flex;
-    align-items: end;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-
-  h2 { margin-top: 0.55rem; font-size: clamp(2.5rem, 5.5vw, 4.6rem); line-height: 1.02; }
-  .stories-heading > p { max-width: 32ch; font-size: 1rem; line-height: 1.65; }
-  .story-tabs { display: flex; gap: 0.5rem; margin-block: 2.5rem 1.65rem; flex-wrap: wrap; }
-
+  .stories-shell { width: min(90%, 72rem); margin-inline: auto; }
+  .stories-section, .camila-section, .traveler-section { position: relative; }
+  .stories-section { padding-block: clamp(4rem, 8vw, 8rem); }
+  h2 { margin: 0; font-size: clamp(2.8rem, 5.5vw, 4.75rem); line-height: 1.02; }
+  .eyebrow { margin-bottom: 0.9rem; }
+  .stories-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 1.6rem; }
+  .story-tabs { display: inline-flex; flex-wrap: wrap; gap: clamp(0.8rem, 2vw, 1.8rem); }
   .story-tabs button {
-    padding: 0.7rem 1.2rem;
-    min-height: 46px;
-    border: 1px solid var(--rule);
-    border-radius: 100vmax;
-    font: 600 0.95rem/1.25 var(--body);
+    padding: 0.75rem 0.15rem;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
     color: var(--ink);
-    background: color-mix(in srgb, var(--paper) 45%, transparent);
+    font: 500 1rem/1.35 var(--body);
     cursor: pointer;
   }
-
-  .story-tabs button:hover { border-color: var(--accent); }
-  .story-tabs button[aria-selected="true"] { color: var(--button-ink); border-color: var(--blue); background: var(--blue); }
-  .story-panel { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 3.5rem); }
+  .story-tabs button:hover { color: var(--accent); }
+  .story-tabs button[aria-selected="true"] { border-bottom-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .story-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.85fr);
+    gap: clamp(2rem, 6vw, 6rem);
+    margin-top: 1.65rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--rule);
+    align-items: center;
+  }
   .story-panel[hidden] { display: none; }
-  .story-primary, .story-secondary { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--sand); }
-  .story-primary { min-height: 36rem; max-height: 72svh; }
-  .story-primary img, .story-secondary img { width: 100%; height: 100%; object-fit: cover; }
-  .story-primary img { position: absolute; inset: 0; }
-  .story-secondary { height: clamp(14rem, 25vw, 22rem); }
-  .story-secondary img { object-position: center 52%; }
-  .story-panel figure figcaption {
-    position: absolute;
-    inset: auto 0 0;
-    padding: 2.5rem 1.25rem 1rem;
-    background: linear-gradient(transparent, rgb(0 0 0 / 62%));
-    color: white;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-
-  .story-detail { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; }
-  .story-copy { padding-top: 1rem; }
-  h3 { margin: 0; font: 500 clamp(2rem, 3.6vw, 3.1rem)/1.05 var(--display); letter-spacing: -0.025em; }
-  .story-copy > p { margin-top: 1.2rem; max-width: 42ch; font-size: 1.05rem; line-height: 1.7; }
-  .story-copy .story-note { color: var(--accent); font-size: 0.9rem; font-weight: 600; }
-
-  .traveler-notes {
-    display: flex;
-    align-items: center;
-    gap: clamp(1.3rem, 4vw, 3rem);
-    margin-top: 3.5rem;
-    padding-block: 2.25rem;
-    border-block: 1px solid var(--rule);
-  }
-
-  .note-mark { width: 5rem; flex-shrink: 0; opacity: 0.82; }
-  .note-mark img { height: auto; }
-  .traveler-notes h3 { margin-top: 0.55rem; font-size: clamp(1.65rem, 3vw, 2.25rem); }
-  .traveler-notes p:last-child { margin-top: 0.65rem; font-size: 0.95rem; opacity: 0.8; }
-
-  .camila-section { padding-top: clamp(1rem, 3vw, 3rem); }
-  .camila-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 7vw, 6.5rem); }
-  .camila-portrait { max-width: 29rem; }
-  .camila-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
-  .portrait-placeholder {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 2rem;
-    overflow: hidden;
-    aspect-ratio: 4 / 5;
-    padding: 2rem;
+  .story-panel img {
     border-radius: var(--radius);
-    border: 1px solid var(--rule);
-    background:
-      repeating-linear-gradient(100deg, transparent 0 20px, color-mix(in srgb, var(--accent) 5%, transparent) 20px 21px),
-      radial-gradient(ellipse at 70% 22%, color-mix(in srgb, var(--gold) 28%, transparent), transparent 65%),
-      color-mix(in srgb, var(--sand) 77%, transparent);
+    aspect-ratio: 3 / 2;
+    height: auto;
+    object-fit: cover;
+    background: var(--sand);
   }
-
-  .portrait-outline { position: absolute; z-index: -1; width: 90%; aspect-ratio: 0.9; border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); border-radius: 50% 50% 0 0; transform: rotate(-9deg); }
-  .portrait-placeholder img { width: 58%; height: auto; opacity: 0.7; }
-  .photo-pending { font-size: 0.85rem; text-align: center; }
-  .camila-portrait figcaption { margin-top: 0.8rem; font-size: 0.875rem; color: var(--accent); }
-  .camila-copy h2 { max-width: 11ch; }
-  .camila-copy > p:not(.eyebrow) { margin-top: 1.45rem; font-size: 1.1rem; line-height: 1.7; max-width: 41ch; }
-  .camila-copy .button { margin-top: 2rem; border-radius: 100vmax; padding-inline: 1.5rem; }
-
+  .story-place { color: var(--accent); font: 600 0.95rem/1.4 var(--body); }
+  .story-copy h3, .traveler-story h3 {
+    font: 500 clamp(2.2rem, 4vw, 3.8rem)/1 var(--display);
+    letter-spacing: -0.035em;
+    margin: 0.85rem 0 1.3rem;
+    text-wrap: balance;
+  }
+  .story-description, .camila-copy > p:not(.eyebrow), .traveler-heading > p {
+    font-size: clamp(1.02rem, 1.35vw, 1.125rem);
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+  .camila-section {
+    border-block: 1px solid var(--rule);
+    padding-block: clamp(3.75rem, 7.7vw, 7rem);
+    background: color-mix(in srgb, var(--sand) 34%, transparent);
+  }
+  .camila-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 23rem) minmax(0, 30rem);
+    align-items: center;
+    justify-content: center;
+    gap: clamp(2.5rem, 9vw, 9rem);
+  }
+  .camila-portrait img { height: auto; border-radius: var(--radius); }
+  .camila-copy > p:not(.eyebrow) { margin-top: 1.2rem; max-width: 42ch; }
+  .traveler-section { padding-top: clamp(4rem, 8vw, 7rem); }
+  .traveler-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: baseline;
+    gap: 2rem;
+    padding-bottom: clamp(2.25rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  .traveler-heading > p { max-width: 41ch; }
+  .traveler-story { display: grid; gap: clamp(2rem, 6vw, 5rem); grid-template-columns: 0.85fr 1.65fr; align-items: center; margin-top: 2.25rem; }
+  .traveler-story blockquote { margin: 1rem 0; font-size: 1.15rem; }
+  .traveler-story figcaption { font-size: 0.9rem; }
+  .traveler-photos { display: grid; gap: 1rem; }
+  .traveler-photos img { border-radius: var(--radius); }
+  .traveler-photos figcaption { margin-top: 0.5rem; }
   @media (max-width: 767px) {
-    .stories-heading { align-items: start; flex-direction: column; gap: 1.5rem; }
-    .stories-heading > p { max-width: 40ch; }
-    .story-tabs { margin-top: 2rem; gap: 0.4rem; }
-    .story-tabs button { padding-inline: 1rem; font-size: 0.9rem; }
-    .story-panel { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-    .story-primary { min-height: 27rem; max-height: none; }
-    .story-detail { gap: 1.75rem; }
-    .story-copy { padding-top: 0; }
-    .story-secondary { height: 14rem; }
-    .story-copy > p { max-width: none; }
-    .traveler-notes { align-items: start; gap: 1rem; margin-top: 2.5rem; }
-    .note-mark { width: 3.5rem; padding-top: 0.25rem; }
-    .camila-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
-    .camila-portrait { width: 75%; max-width: 22rem; }
-    .camila-copy > p:not(.eyebrow) { max-width: 42ch; }
+    .stories-heading { display: block; }
+    .story-tabs { margin-top: 1.2rem; }
+    .story-panel { grid-template-columns: 1fr; padding-top: 1rem; margin-top: 0; gap: 1.35rem; }
+    .story-copy h3 { margin-block: 0.5rem 0.85rem; }
+    .camila-grid { grid-template-columns: 1fr; gap: 1.7rem; }
+    .camila-portrait { width: min(72%, 22rem); }
+    .traveler-heading, .traveler-story { grid-template-columns: 1fr; gap: 1rem; }
   }
 </style>

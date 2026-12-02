@@ -14,23 +14,17 @@ const review = import.meta.env.PUBLIC_GITHUB_PREVIEW === "true";
 const night = Astro.props.edition === "night";
 const image = (name) => `${base}images/${name}.webp`;
 const cover = night
-  ? { photo: "tromso", alt: "Aurora boreal verde sobre a ponte e as luzes de Tromsø", place: "Tromsø, Noruega", width: 864, height: 1536 }
+  ? { photo: "tromso-panorama", alt: "Cortinas de aurora sobre o fiorde, com a ponte e as luzes de Tromsø à direita", place: "Tromsø, Noruega", width: 1923, height: 818 }
   : { photo: "lago-de-como", alt: "Barco no Lago de Como, com flores em primeiro plano e a bandeira italiana na margem", place: "Lago de Como, Itália", width: 1000, height: 1778 };
 const whatsapp = "https://wa.me/5521965094778?text=Ol%C3%A1%2C%20Rara!%20Vi%20o%20site%20de%20voc%C3%AAs%20e%20gostaria%20de%20planejar%20uma%20viagem.";
 const destinations = night ? [
-  { name: "Tromsø, Noruega", photo: "tromso", alt: "Aurora boreal sobre a cidade de Tromsø" },
-  { name: "Bangkok ao entardecer", photo: "bangkok", alt: "O templo Wat Arun às margens do rio, ao pôr do sol" },
-  { name: "Paris à noite", photo: null, alt: "" },
+  { name: "Paris", country: "França", photo: "destino-paris", alt: "A Ópera Garnier iluminada em Paris" },
+  { name: "Quioto", country: "Japão", photo: "destino-quioto", alt: "Lanternas iluminam as fachadas de madeira de uma viela de Higashiyama" },
+  { name: "Marraquexe", country: "Marrocos", photo: "destino-marraquexe", alt: "Fumaça sobe das cozinhas entre as barracas iluminadas da praça Jemaa el-Fna" },
 ] : [
-  { name: "Capri e Costa Amalfitana, Itália", photo: "capri", alt: "Faraglioni de Capri e barcos no mar turquesa" },
-  { name: "Bangkok, Tailândia", photo: "bangkok", alt: "Templo Wat Arun à beira do rio ao entardecer" },
-  { name: "Colmar, França", photo: "colmar", alt: "Casas coloridas e flores às margens do canal em Colmar" },
-  { name: "Cabo da Roca, Portugal", photo: "cabo-da-roca", alt: "Farol no alto da falésia do Cabo da Roca" },
-  { name: "Tromsø, Noruega", photo: "tromso", alt: "Aurora boreal sobre a cidade de Tromsø" },
-];
-const moreDestinations = [
-  "Ilhas gregas", "Egito", "Nova York", "Curaçao", "Chile", "Holanda",
-  "Países nórdicos", "Nordeste brasileiro", "Disney e Universal",
+  { name: "Capri", country: "Itália", photo: "capri", alt: "Rochedos dos Faraglioni e barcos no mar de Capri" },
+  { name: "Colmar", country: "França", photo: "colmar", alt: "Casas coloridas e flores às margens do canal de Colmar" },
+  { name: "Cabo da Roca", country: "Portugal", photo: "cabo-da-roca", alt: "Farol no alto da falésia do Cabo da Roca" },
 ];
 ---
 <!doctype html>
@@ -53,20 +47,27 @@ const moreDestinations = [
         <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
           <a href="#destinos">Destinos</a>
           <a href="#experiencias">Experiências</a>
-          <a href="#camila">A Camila</a>
+          <a href="#camila">Sobre a Camila</a>
+          <a href="#relatos">Relatos</a>
           <a class="nav-plan" href="#planejamento">Sua viagem</a>
         </nav>
         <div class="topbar-actions">
-            <a class="edition-link" href={night ? base : `${base}noite/`} aria-label={night ? "Ver a capa de dia" : "Ver a capa à noite"}>
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                {night ? (
-                  <><circle cx="10" cy="10" r="3.4" /><path d="M10 2v2m0 12v2M2 10h2m12 0h2M4.4 4.4l1.4 1.4m8.4 8.4 1.4 1.4m0-11.2-1.4 1.4m-8.4 8.4-1.4 1.4" /></>
-                ) : (
-                  <><path d="M15.7 12.2A6.5 6.5 0 0 1 7.8 4.3a6.6 6.6 0 1 0 7.9 7.9Z" /><path d="M13 2.6v4m-2-2h4" /></>
-                )}
-              </svg>
-              {night ? "Dia" : "Noite"}
-            </a>
+          <button class="environment-toggle" type="button" aria-pressed="false" hidden>
+            <svg class="motion-pause" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M7.4 5.5v9m5.2-9v9" /></svg>
+            <svg class="motion-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.8 15 10l-8 5.2z" /></svg>
+            <span class="motion-label">Pausar ambiente</span>
+            <span class="motion-short" aria-hidden="true">Pausar</span>
+          </button>
+          <a class="edition-link" href={night ? base : `${base}noite/`} aria-label={night ? "Ver a edição diurna" : "Ver a edição noturna"}>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              {night ? (
+                <><circle cx="10" cy="10" r="3.4" /><path d="M10 2v2m0 12v2M2 10h2m12 0h2M4.4 4.4l1.4 1.4m8.4 8.4 1.4 1.4m0-11.2-1.4 1.4m-8.4 8.4-1.4 1.4" /></>
+              ) : (
+                <><path d="M15.7 12.2A6.5 6.5 0 0 1 7.8 4.3a6.6 6.6 0 1 0 7.9 7.9Z" /><path d="M13 2.6v4m-2-2h4" /></>
+              )}
+            </svg>
+            {night ? "Dia" : "Noite"}
+          </a>
           <a class="button button-primary topbar-contact" href="#planejamento">Planejar viagem</a>
           <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
             <svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 14h14" /></svg>
@@ -80,7 +81,7 @@ const moreDestinations = [
       <section class="hero" aria-labelledby="hero-title">
         <div class="shell hero-inner">
           <div class="hero-copy">
-            <h1 id="hero-title">Sua viagem desenhada sob medida, com alguém ao seu lado.</h1>
+            <h1 id="hero-title"><span>Sua viagem desenhada</span> <span><em>sob medida,</em> com</span> <span>alguém ao seu lado.</span></h1>
             <p class="hero-description">A gente monta o roteiro com você, indica onde ficar e atende a qualquer hora se surgir um imprevisto na viagem.</p>
             <div class="hero-actions">
               <a class="button button-primary" href="#planejamento">Planejar minha viagem</a>
@@ -97,62 +98,40 @@ const moreDestinations = [
         </div>
       </section>
 
-      <div class="shell interlude">
-        <div class="interlude-mark" aria-hidden="true">
-          <img src={`${base}brand/stamp-compass.webp`} alt="" width="173" height="224" loading="lazy" />
-        </div>
-        <p>Ainda escolhendo o destino?</p>
-      </div>
-
       <section class="destinations" id="destinos" aria-labelledby="destinations-title">
         <div class="gallery-stage">
-          <div class="gallery" id="destinations-list" role="group" aria-label="Carrossel de destinos" tabindex="0">
-            <div class="gallery-intro">
-              <p class="eyebrow">Destinos</p>
-              <h2 id="destinations-title">Algumas ideias para a sua viagem</h2>
+          <div class="gallery-heading">
+            <div class="interlude">
+              <h2 id="destinations-title">Ainda escolhendo o destino?</h2>
+              <p>Algumas ideias para a sua viagem.</p>
             </div>
+            <div class="gallery-controls" role="group" aria-label="Controles da galeria">
+              <button type="button" data-prev aria-label="Ver destino anterior" aria-controls="destinations-list" disabled>←</button>
+              <button type="button" data-next aria-label="Ver próximo destino" aria-controls="destinations-list" disabled>→</button>
+            </div>
+          </div>
+          <div class="gallery" id="destinations-list" role="group" aria-label="Carrossel de destinos" tabindex="0">
             <ul class="gallery-items" aria-label="Destinos de viagem">
-              {destinations.map((destination) => (
-                <li class="destination">
+              {destinations.map((destination, index) => (
+                <li class="destination" id={`destino-${index + 1}`}>
                   <figure>
-                    {destination.photo ? (
-                      <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
-                    ) : (
-                      <div class="destination-placeholder">
-                        <img src={`${base}brand/monogram.svg`} alt="" width="89" height="47" loading="lazy" />
-                        <p>Uma noite em Paris</p>
-                        <span>Foto da Camila em seleção</span>
-                      </div>
-                    )}
+                    <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
                     <figcaption>
+                      <span class="destination-country">{destination.country}</span>
                       <span class="destination-name">{destination.name}</span>
                     </figcaption>
                   </figure>
                 </li>
               ))}
-              <li class="destination destination-more">
-                <p class="eyebrow">Mais lugares</p>
-                <ul>{moreDestinations.map((destination) => <li>{destination}</li>)}</ul>
-                <p>Tem outro destino em mente? Conta pra gente.</p>
-              </li>
             </ul>
-          </div>
-          <div class="gallery-controls" aria-label="Controles da galeria">
-            <button type="button" data-prev aria-label="Ver destino anterior" aria-controls="destinations-list" disabled>←</button>
-            <button type="button" data-next aria-label="Ver próximo destino" aria-controls="destinations-list" disabled>→</button>
           </div>
         </div>
       </section>
-      <TravelStories {whatsapp} {base} {review} {night} />
-      <RestOfPage {whatsapp} {base} {review} {night} />
+      <TravelStories {base} {night} />
+      <RestOfPage {whatsapp} {base} {review} />
     </main>
 
     <RestOfPage {whatsapp} {base} {review} footer />
-    <button class="environment-toggle" type="button" aria-pressed="false" hidden>
-      <svg class="motion-pause" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M7.4 5.5v9m5.2-9v9" /></svg>
-      <svg class="motion-play" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7 4.8 15 10l-8 5.2z" /></svg>
-      <span>Pausar ambiente</span>
-    </button>
     <script>
       import { initEnvironment } from "../scripts/environment";
 
@@ -172,7 +151,8 @@ const moreDestinations = [
           const paused = figure.toggleAttribute("data-motion-paused");
           document.documentElement.toggleAttribute("data-motion-paused", paused);
           motionToggle.setAttribute("aria-pressed", String(paused));
-          motionToggle.querySelector("span")!.textContent = paused ? "Retomar ambiente" : "Pausar ambiente";
+          motionToggle.querySelector(".motion-label")!.textContent = paused ? "Retomar ambiente" : "Pausar ambiente";
+          motionToggle.querySelector(".motion-short")!.textContent = paused ? "Retomar" : "Pausar";
         });
         new MutationObserver(updateToggle).observe(figure, { attributes: true, attributeFilter: ["data-motion-ready"] });
         new MutationObserver(updateToggle).observe(environment, { attributes: true, attributeFilter: ["data-environment-ready"] });
@@ -207,13 +187,34 @@ const moreDestinations = [
         }
       });
 
+      // Switching editions keeps the destination or experience the traveler is looking at.
+      const editionLink = document.querySelector<HTMLAnchorElement>(".edition-link");
+      editionLink?.addEventListener("click", () => {
+        const middle = Math.min(innerHeight * 0.42, 350);
+        const current = [...document.querySelectorAll<HTMLElement>("main section[id], footer[id]")].find((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.top <= middle && rect.bottom > middle;
+        });
+        let target = current?.id ?? "";
+        if (target === "experiencias") {
+          target = document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.id ?? target;
+        }
+        if (target === "destinos") {
+          const cards = [...document.querySelectorAll<HTMLElement>(".destination")];
+          const distance = (el: HTMLElement) => Math.abs(el.getBoundingClientRect().left + el.offsetWidth / 2 - innerWidth / 2);
+          const nearest = cards.reduce((best, card) => distance(card) < distance(best) ? card : best);
+          target = nearest.id;
+        }
+        editionLink.hash = target;
+      });
+
       const section = document.querySelector<HTMLElement>("#destinos");
       const track = document.querySelector<HTMLElement>(".gallery");
       const previous = document.querySelector<HTMLButtonElement>("[data-prev]");
       const next = document.querySelector<HTMLButtonElement>("[data-next]");
 
       if (section && track && previous && next) {
-        const stops = [...track.querySelectorAll<HTMLElement>(".gallery-intro, .destination")];
+        const stops = [...track.querySelectorAll<HTMLElement>(".destination")];
         const desktop = matchMedia("(min-width: 768px) and (prefers-reduced-motion: no-preference)");
         let travel = 0;
 
@@ -257,6 +258,19 @@ const moreDestinations = [
         desktop.addEventListener("change", measure);
         new ResizeObserver(measure).observe(track);
         measure();
+        const linkedCard = stops.find((card) => "#" + card.id === location.hash);
+        if (linkedCard) {
+          const left = Math.min(travel, linkedCard.offsetLeft - stops[0].offsetLeft);
+          requestAnimationFrame(() => {
+            const top = section.getBoundingClientRect().top + window.scrollY;
+            if (desktop.matches) {
+              window.scrollTo({ top: top + left, behavior: "instant" });
+            } else {
+              track.scrollTo({ left, behavior: "instant" });
+              window.scrollTo({ top: top - (document.querySelector(".topbar")?.clientHeight ?? 0), behavior: "instant" });
+            }
+          });
+        }
       }
     </script>
   </body>

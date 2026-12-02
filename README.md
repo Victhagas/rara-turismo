@@ -1,14 +1,12 @@
 # Rara Turismo
 
-Prévia em Astro do site da Rara Turismo. A galeria acompanha a rolagem vertical em telas largas e aceita navegação lateral no celular. As fotos usadas são da Camila e foram obtidas nas versões WebP do site público atual.
+Site estático em Astro para a Rara Turismo. As rotas `/` e `/noite/` têm capas e seleções de destinos e experiências próprias. O carrossel acompanha a rolagem vertical no desktop, com setas e navegação lateral no celular.
 
-As rotas `/` e `/noite/` apresentam ambientes diurno e noturno, com fotos e atmosfera próprias. O controle de pausa atua sobre o ambiente e a capa. A preferência por movimento reduzido desativa a animação. As abas de experiências e o formulário funcionam no navegador.
+A edição diurna anima a água e a bandeira no Lago de Como. Na edição noturna, a capa é uma composição panorâmica de Tromsø criada a partir da foto anterior. A animação usa a própria textura da aurora. O céu com estrelas interativas começa no carrossel. O controle de ambiente permite pausar os efeitos, e a preferência por movimento reduzido oferece cenas estáticas.
 
-O formulário organiza uma mensagem editável para a Camila. A prévia do Pages permite copiar a mensagem. O build de produção também oferece o envio pelo WhatsApp.
+Os créditos das nove fotografias editoriais estão em `public/creditos-fotograficos.html`. O retrato da Camila vem do conceito público em `rara-turismo.koreid.com.br`. A seção Viagens realizadas recebe as fotos, as legendas e os relatos aprovados em `travelerStories` de `src/components/TravelStories.astro`.
 
-O retrato noturno, a imagem de Paris à noite e os relatos dos clientes aguardam a seleção e a confirmação da Camila. Os retratos diurnos foram reaproveitados do conceito público `https://rara-turismo.koreid.com.br/`, conforme a orientação de Paulo.
-
-O GitHub Pages publica uma prévia técnica para revisão do layout e da navegação. Esse build identifica a prévia no título da aba e desativa os atalhos de WhatsApp, telefone e Instagram. Os builds locais e do Cloudflare mantêm os links ativos.
+O botão de WhatsApp do rodapé abre a conversa com a Camila. O formulário de planejamento cria uma mensagem editável no navegador. A prévia do Pages oferece a cópia, e o build de produção também oferece abri-la no WhatsApp. O título da aba identifica a prévia. Os atalhos de telefone e Instagram estão ativos no build de produção.
 
 ## Rodar e compilar
 
@@ -19,7 +17,7 @@ npm run build
 npm run preview
 ```
 
-O Astro gera o site em `dist/`. A prévia inclui a diretiva `noindex` em `src/pages/index.astro`. Na versão oficial, após a revisão, remova essa diretiva para permitir a indexação.
+O Astro gera o site em `dist/`. A prévia inclui a diretiva `noindex` em `src/components/TravelPage.astro`. Na versão oficial, após a revisão, remova essa diretiva para permitir a indexação.
 
 ## Publicar no Cloudflare
 

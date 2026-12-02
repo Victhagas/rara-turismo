@@ -10,120 +10,169 @@ function seed(index: number) {
   return value - Math.floor(value);
 }
 
+// The sparse background and the denser, irregular band use one stable catalogue.
+// Resizing or pausing the scene must never reroll its stars.
+function createStars(width: number, height: number) {
+  const count = Math.max(220, Math.min(1200, Math.round(width * height / 1200)));
+  const colours = ["#d8e2ef", "#dfecff", "#bacdea", "#f0e4c9", "#faf7ed"];
+  const stars = Array.from({ length: count }, (_, index) => {
+    const cluster = seed(index + 421) < 0.45;
+    const x = seed(index + 17);
+    const offset = (seed(index + 31) + seed(index + 189) + seed(index + 713) - 1.5);
+    const lane = 0.82 - 0.56 * x + 0.10 * Math.sin(x * 5.3 + 0.8);
+    const y = cluster ? (lane + offset * 0.18 + 1) % 1 : seed(index + 47);
+    const depth = seed(index + 479);
+    const brightness = Math.pow(seed(index + 85), 4);
+    return {
+      x, y, depth,
+      radius: 0.31 + depth * 0.24 + brightness * 0.79,
+      alpha: (cluster ? 0.26 : 0.32) + 0.57 * brightness,
+      colour: colours[Math.floor(seed(index + 273) * colours.length)],
+      glint: brightness > 0.987 && depth > 0.35,
+      phase: seed(index + 129) * TAU,
+      speed: 0.3 + seed(index + 109) * 0.65,
+      dx: 0, dy: 0,
+    };
+  });
+  // Five brighter guide stars sketch the W of Cassiopeia in the northern sky.
+  const cassiopeia = [[0.65, 0.258], [0.70, 0.331], [0.754, 0.257], [0.807, 0.297], [0.847, 0.214]];
+  for (const [index, [x, y]] of cassiopeia.entries()) {
+    stars.push({
+      ...stars[index], x, y, depth: 0.75, radius: 1.18 + 0.50 * seed(index + 6),
+      alpha: 0.98, glint: index === 1 || index === 3 || index === 4,
+    });
+  }
+  // Loose knots of distant stars in this patch of the sky retain dark space around
+  // them. Slight depth differences open the cluster up as the visitor scrolls.
+  const knots = [[0.758, 0.279], [0.813, 0.298], [0.837, 0.254], [0.79, 0.235]];
+  const spectrum = ["#cfddfb", "#9ebce8", "#ebddc6", "#c9dafe", "#f5b67e", "#f1f3fc"];
+  const countInPatch = Math.round(Math.max(96, Math.min(340, width * 0.22)));
+  for (let index = 0; index < countInPatch; index++) {
+    const base = 2000 + index * 13;
+    const [cx, cy] = knots[Math.floor(seed(base) * knots.length)];
+    const dx = seed(base + 1) + seed(base + 2) + seed(base + 3) - 1.5;
+    const dy = seed(base + 4) + seed(base + 5) + seed(base + 6) - 1.5;
+    const magnitude = seed(base + 7) ** 3;
+    stars.push({
+      x: cx + dx * 0.051, y: cy + dy * 0.041 - dx * 0.011,
+      depth: 0.65 + seed(base + 8) * 0.18,
+      radius: 0.34 + 0.79 * magnitude, alpha: 0.43 + magnitude * 0.53,
+      colour: spectrum[Math.floor(seed(base + 9) * spectrum.length)],
+      glint: magnitude > 0.98,
+      phase: seed(base + 10) * TAU, speed: 0.30 + seed(base + 11) * 0.60,
+      dx: 0, dy: 0,
+    });
+  }
+  return stars;
+}
+
+function makeGlint() {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = 80;
+  const ctx = sprite.getContext("2d");
+  if (!ctx) return sprite;
+  const glow = ctx.createRadialGradient(40, 40, 0, 40, 40, 40);
+  glow.addColorStop(0, "rgba(255,249,229,0.95)");
+  glow.addColorStop(0.11, "rgba(220,234,255,0.62)");
+  glow.addColorStop(0.30, "rgba(180,205,253,0.22)");
+  glow.addColorStop(0.61, "rgba(133,167,222,0.058)");
+  glow.addColorStop(1, "rgba(110,140,202,0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 80, 80);
+  const flare = ctx.createLinearGradient(4, 0, 76, 0);
+  flare.addColorStop(0, "rgba(226,236,255,0)");
+  flare.addColorStop(0.5, "rgba(250,249,240,0.85)");
+  flare.addColorStop(1, "rgba(226,236,255,0)");
+  ctx.fillStyle = flare;
+  ctx.fillRect(4, 38.9, 72, 2.2);
+  ctx.translate(40, 40);
+  ctx.rotate(Math.PI / 2);
+  ctx.translate(-40, -40);
+  ctx.fillRect(12, 39.1, 56, 1.8);
+  return sprite;
+}
+
 export function initEnvironment(canvas: HTMLCanvasElement): () => void {
   const context = canvas.getContext("2d", { alpha: true });
-  const glow = document.createElement("canvas");
-  const light = glow.getContext("2d", { alpha: true });
-  if (!context || !light) return () => {};
+  if (!context) return () => {};
 
   const root = document.documentElement;
+  const hero = document.querySelector<HTMLElement>(".hero");
+  const night = root.dataset.theme === "night";
+  const glint = night ? makeGlint() : undefined;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, energy: 0 };
+  const pointer = { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5, active: false };
+  let stars: ReturnType<typeof createStars> = [];
   let width = 0;
   let height = 0;
-  let pixelRatio = 1;
-  let glowRatio = 1;
   let frame = 0;
   let lastFrame = 0;
   let elapsed = 0;
   let scroll = window.scrollY;
   let scrollTarget = scroll;
-  let intersecting = true;
-  let disposed = false;
-
-  const clear = () => {
-    context.clearRect(0, 0, width, height);
-    light.clearRect(0, 0, width, height);
-  };
+  let heroBottom = 0;
 
   const resize = () => {
-    const rectangle = canvas.getBoundingClientRect();
-    width = rectangle.width;
-    height = rectangle.height;
+    const rect = canvas.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
     if (!width || !height) return;
-    pixelRatio = Math.min(devicePixelRatio || 1, 1.5, 1600 / Math.max(width, height));
-    canvas.width = Math.max(1, Math.round(width * pixelRatio));
-    canvas.height = Math.max(1, Math.round(height * pixelRatio));
-    context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-    glowRatio = Math.min(0.6, 680 / width);
-    glow.width = Math.max(1, Math.round(width * glowRatio));
-    glow.height = Math.max(1, Math.round(height * glowRatio));
-    light.setTransform(glowRatio, 0, 0, glowRatio, 0, 0);
+    const density = Math.min(devicePixelRatio || 1, 3, Math.sqrt(8_300_000 / (width * height)));
+    canvas.width = Math.round(width * density);
+    canvas.height = Math.round(height * density);
+    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
+    if (night) {
+      stars = createStars(width, height);
+      heroBottom = hero ? hero.getBoundingClientRect().bottom + window.scrollY : 0;
+    }
   };
 
-  const ribbonY = (x: number, band: number, time: number) => {
-    const across = x / width;
-    const cursor = across - pointer.x;
-    const bend = Math.exp(-cursor * cursor * 15) * (pointer.y - 0.5) * height * 0.18;
-    return height * (0.28 + band * 0.21)
-      + Math.sin(across * 5.1 + band * 1.4 + time * 0.11) * height * 0.15
-      + Math.sin(across * 10.5 - time * 0.17 + band) * height * 0.045
-      + bend
-      + Math.sin(cursor * 14 - time * 0.8) * pointer.energy * height * 0.018
-      - (scroll % (height * 5)) * 0.018;
-  };
+  const drawNight = (time: number, delta: number) => {
+    const reach = Math.min(240, Math.max(112, width * 0.17));
+    const reachSquared = reach * reach;
+    const follow = 1 - Math.exp(-delta * 7);
+    const px = pointer.x * width;
+    const py = pointer.y * height;
+    const pullX = (pointer.targetX - pointer.x) * width;
+    const pullY = (pointer.targetY - pointer.y) * height;
+    const travel = Math.max(0, scroll - heroBottom + height);
+    const pad = 18;
 
-  const drawNight = (time: number) => {
-    context.globalCompositeOperation = "source-over";
-    for (let index = 0; index < 36; index++) {
-      const drift = (pointer.x - 0.5) * (5 + seed(index + 4) * 10);
-      const x = (seed(index + 10) * width + drift + width) % width;
-      const y = (seed(index + 55) * height - scroll * 0.023 + height * 20) % height;
-      const twinkle = 0.15 + 0.16 * (0.5 + Math.sin(time * 0.3 + index) * 0.5);
-      context.fillStyle = `rgba(221,241,236,${twinkle})`;
+    for (const star of stars) {
+      const depth = 0.24 + star.depth * 0.76;
+      const x = star.x * width + Math.sin(time * 0.045 + star.phase) * depth * 2;
+      const skyHeight = height + pad * 2;
+      const shifted = star.y * skyHeight - travel * (0.028 + depth * 0.085);
+      const y = ((shifted % skyHeight + skyHeight) % skyHeight) - pad;
+      const fromX = x - px;
+      const fromY = y - py;
+      const distanceSquared = fromX * fromX + fromY * fromY;
+      let aimX = 0;
+      let aimY = 0;
+      if (pointer.active && distanceSquared < reachSquared) {
+        const distance = Math.sqrt(distanceSquared);
+        const envelope = (1 - distance / reach) ** 2;
+        // Part the small stars around the cursor, carry them with a stroke, then let them settle.
+        const push = envelope * (8 + 37 * depth) / Math.max(7, distance);
+        aimX = fromX * push + Math.max(-50, Math.min(50, pullX)) * envelope * depth * 0.8;
+        aimY = fromY * push + Math.max(-50, Math.min(50, pullY)) * envelope * depth * 0.8;
+      }
+      star.dx += (aimX - star.dx) * follow;
+      star.dy += (aimY - star.dy) * follow;
+
+      const sx = x + star.dx;
+      const sy = y + star.dy;
+      context.fillStyle = star.colour;
+      context.globalAlpha = star.alpha * (0.91 + 0.09 * Math.sin(time * star.speed + star.phase));
+      if (star.glint && glint) {
+        const halo = star.radius * 7.5;
+        context.drawImage(glint, sx - halo, sy - halo, halo * 2, halo * 2);
+      }
       context.beginPath();
-      context.arc(x, y, index % 9 === 0 ? 1.1 : 0.65, 0, TAU);
+      context.arc(sx, sy, star.radius, 0, TAU);
       context.fill();
     }
-
-    light.clearRect(0, 0, width, height);
-    light.globalCompositeOperation = "lighter";
-    const sway = (pointer.x - 0.5) * width * 0.055;
-
-    for (let band = 0; band < 3; band++) {
-      const curtain = height * (0.19 + band * 0.018);
-      const gradient = light.createLinearGradient(0, height * band * 0.16, 0, height * (0.7 + band * 0.12));
-      gradient.addColorStop(0, "rgba(12,112,130,0)");
-      gradient.addColorStop(0.3, "rgba(27,147,133,0.018)");
-      gradient.addColorStop(0.7, band === 1 ? "rgba(83,192,155,0.105)" : "rgba(72,163,119,0.08)");
-      gradient.addColorStop(1, "rgba(24,123,136,0)");
-      light.fillStyle = gradient;
-      light.filter = "blur(13px)";
-      light.beginPath();
-      for (let step = 0; step <= 80; step++) {
-        const x = -width * 0.1 + width * 1.2 * step / 80;
-        const y = ribbonY(x, band, time) + curtain * 0.1;
-        if (step === 0) light.moveTo(x + sway, y);
-        else light.lineTo(x + sway, y);
-      }
-      for (let step = 80; step >= 0; step--) {
-        const x = -width * 0.1 + width * 1.2 * step / 80;
-        light.lineTo(x + sway, ribbonY(x, band, time) - curtain);
-      }
-      light.closePath();
-      light.fill();
-
-      light.filter = "blur(2px)";
-      for (let step = 0; step < 78; step++) {
-        const x = width * step / 77;
-        const y = ribbonY(x, band, time);
-        const strength = (0.5 + Math.sin(step * 0.41 + time * 0.2 + band) * 0.5);
-        const ray = light.createLinearGradient(0, y - curtain, 0, y + 8);
-        ray.addColorStop(0, "rgba(42,140,155,0)");
-        ray.addColorStop(0.6, `rgba(65,187,145,${0.035 + strength * 0.025})`);
-        ray.addColorStop(0.94, `rgba(141,225,162,${0.08 + strength * 0.055})`);
-        ray.addColorStop(1, "rgba(102,208,164,0)");
-        light.strokeStyle = ray;
-        light.lineWidth = width / 64;
-        light.beginPath();
-        light.moveTo(x + sway, y + 8);
-        light.bezierCurveTo(x + sway - 9, y - curtain * 0.3, x + sway + 12, y - curtain * 0.68, x + sway + 7, y - curtain);
-        light.stroke();
-      }
-    }
-    light.filter = "none";
-    context.drawImage(glow, 0, 0, width, height);
+    context.globalAlpha = 1;
   };
 
   const drawLeaf = (x: number, y: number, size: number, rotation: number, alpha: number, index: number) => {
@@ -180,73 +229,93 @@ export function initEnvironment(canvas: HTMLCanvasElement): () => void {
     }
   };
 
+  const paint = (delta: number) => {
+    context.clearRect(0, 0, width, height);
+    if (night) drawNight(elapsed, delta);
+    else drawDay(elapsed);
+    if (!canvas.hasAttribute("data-environment-ready")) canvas.setAttribute("data-environment-ready", "");
+  };
+
+  const visible = () => !document.hidden && width > 0 && height > 0 && (!night || heroBottom - scrollTarget < height);
+  const canMove = () => visible() && !reducedMotion.matches && !root.hasAttribute("data-motion-paused");
   const render = (now: number) => {
-    if (now - lastFrame >= 1000 / 30) {
-      const delta = Math.min(0.08, (now - lastFrame) / 1000);
+    const interval = night && pointer.active ? 1000 / 60 : 1000 / 30;
+    const since = now - lastFrame;
+    if (since >= interval - 1) {
+      const delta = Math.min(0.08, since / 1000);
       elapsed += delta;
-      pointer.x += (pointer.targetX - pointer.x) * 0.075;
-      pointer.y += (pointer.targetY - pointer.y) * 0.075;
-      pointer.energy *= 0.975;
-      scroll += (scrollTarget - scroll) * 0.08;
-      context.clearRect(0, 0, width, height);
-      if (root.dataset.theme === "night") drawNight(elapsed);
-      else drawDay(elapsed);
-      canvas.setAttribute("data-environment-ready", "");
+      const smoothing = 1 - Math.exp(-delta * 8);
+      pointer.x += (pointer.targetX - pointer.x) * smoothing;
+      pointer.y += (pointer.targetY - pointer.y) * smoothing;
+      scroll += (scrollTarget - scroll) * smoothing;
+      paint(delta);
       lastFrame = now;
     }
     frame = requestAnimationFrame(render);
   };
-
   const sync = () => {
-    cancelAnimationFrame(frame);
-    frame = 0;
-    clear();
-    if (disposed || reducedMotion.matches || root.hasAttribute("data-motion-paused") || document.hidden || !intersecting || !width || !height) return;
-    lastFrame = performance.now();
-    frame = requestAnimationFrame(render);
+    if (canMove()) {
+      if (!frame) {
+        lastFrame = performance.now();
+        frame = requestAnimationFrame(render);
+      }
+    } else {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (!night && reducedMotion.matches) context.clearRect(0, 0, width, height);
+    }
   };
   const onPointer = (event: PointerEvent) => {
-    const x = event.clientX / Math.max(1, width);
-    const y = event.clientY / Math.max(1, height);
-    pointer.energy = Math.min(1, pointer.energy + Math.abs(x - pointer.targetX) * 4 + Math.abs(y - pointer.targetY) * 2);
-    pointer.targetX = x;
-    pointer.targetY = y;
+    pointer.targetX = event.clientX / Math.max(1, width);
+    pointer.targetY = event.clientY / Math.max(1, height);
+    if (night && !pointer.active) {
+      pointer.x = pointer.targetX;
+      pointer.y = pointer.targetY;
+    }
+    pointer.active = true;
   };
   const onLeave = () => {
+    pointer.active = false;
     pointer.targetX = 0.5;
     pointer.targetY = 0.5;
   };
-  const onScroll = () => { scrollTarget = window.scrollY; };
-  const onResize = () => { resize(); sync(); };
-  const observer = new MutationObserver(sync);
-  const intersection = new IntersectionObserver(([entry]) => {
-    intersecting = entry.isIntersecting;
+  const onScroll = () => {
+    scrollTarget = window.scrollY;
     sync();
-  });
-
-  resize();
-  observer.observe(root, { attributes: true, attributeFilter: ["data-motion-paused", "data-theme"] });
-  intersection.observe(canvas);
+  };
+  const onResize = () => {
+    resize();
+    if (night && width && height) paint(0);
+    sync();
+  };
+  const observer = new MutationObserver(sync);
+  const resizeObserver = new ResizeObserver(onResize);
+  observer.observe(root, { attributes: true, attributeFilter: ["data-motion-paused"] });
+  resizeObserver.observe(canvas);
+  if (night && hero) resizeObserver.observe(hero);
   window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("pointerup", endTouch, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
   window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onResize, { passive: true });
   document.addEventListener("visibilitychange", sync);
   reducedMotion.addEventListener("change", sync);
-  sync();
+  onResize();
+
+  function endTouch(event: PointerEvent) {
+    if (event.pointerType === "touch") onLeave();
+  }
 
   return () => {
-    disposed = true;
     cancelAnimationFrame(frame);
+    resizeObserver.disconnect();
     observer.disconnect();
-    intersection.disconnect();
     window.removeEventListener("pointermove", onPointer);
+    window.removeEventListener("pointerup", endTouch);
     document.documentElement.removeEventListener("pointerleave", onLeave);
     window.removeEventListener("scroll", onScroll);
-    window.removeEventListener("resize", onResize);
     document.removeEventListener("visibilitychange", sync);
     reducedMotion.removeEventListener("change", sync);
     canvas.removeAttribute("data-environment-ready");
-    clear();
+    context.clearRect(0, 0, width, height);
   };
 }

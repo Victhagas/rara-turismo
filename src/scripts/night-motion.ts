@@ -19,43 +19,83 @@ const fragmentSource = `
   uniform sampler2D u_photo;
   uniform vec2 u_origin;
   uniform vec2 u_extent;
+  uniform vec2 u_texel;
   uniform float u_time;
   uniform vec3 u_pointer;
 
-  float greenLight(vec3 color) {
-    return max(0.0, color.g - (color.r + color.b) * 0.5);
+  float signedGreen(vec3 color) {
+    return color.g - dot(color.rb, vec2(0.5));
+  }
+
+  // Isolate point highlights in both image axes. A long, thin curtain remains bright
+  // along one axis, while an individual star has darker sky around it in both.
+  vec3 starLight(vec2 at, vec3 color) {
+    if (min(color.r, color.b) < 0.025) return vec3(0.0);
+    vec2 d = u_texel * 1.7;
+    vec3 across = 0.5 * (texture2D(u_photo, at + vec2(d.x, 0.0)).rgb
+      + texture2D(u_photo, at - vec2(d.x, 0.0)).rgb);
+    vec3 along = 0.5 * (texture2D(u_photo, at + vec2(0.0, d.y)).rgb
+      + texture2D(u_photo, at - vec2(0.0, d.y)).rgb);
+    vec3 peak = max(color - max(across, along), 0.0);
+    float neutral = min(min(peak.r, peak.g), peak.b);
+    return peak * smoothstep(0.025, 0.12, neutral);
+  }
+
+  float emissionAt(vec2 at) {
+    vec3 colour = texture2D(u_photo, at).rgb;
+    float violet = min(colour.r, colour.b) - colour.g;
+    return smoothstep(0.012, 0.095, max(signedGreen(colour), violet));
+  }
+
+  float curtainRegion(vec2 uv) {
+    const vec2 spacing = vec2(1.0 / 26.0, 1.0 / 12.0);
+    vec2 cell = uv / spacing;
+    vec2 origin = floor(cell) * spacing;
+    vec2 t = smoothstep(vec2(0.0), vec2(1.0), fract(cell));
+    return mix(
+      mix(emissionAt(origin), emissionAt(origin + vec2(spacing.x, 0.0)), t.x),
+      mix(emissionAt(origin + vec2(0.0, spacing.y)), emissionAt(origin + spacing), t.x),
+      t.y
+    );
   }
 
   void main() {
     vec2 uv = u_origin + v_uv * u_extent;
-    float sky = 1.0 - smoothstep(0.48, 0.60, uv.y);
-    float edges = smoothstep(0.0, 0.025, uv.x)
-      * (1.0 - smoothstep(0.975, 1.0, uv.x))
-      * smoothstep(0.0, 0.020, uv.y);
-    if (sky * edges < 0.001) {
+    // Follow the distant ridge of this panorama. Snow, buildings and water are all held still.
+    float ridge = mix(0.65, 0.54, smoothstep(0.80, 0.96, uv.x));
+    float sky = 1.0 - smoothstep(ridge - 0.055, ridge, uv.y);
+    if (sky < 0.001) {
       gl_FragColor = vec4(0.0);
       return;
     }
 
-    vec2 drift = vec2(
-      0.018 * sin(u_time * 0.44 + uv.y * 12.0 - uv.x * 4.0)
-        + 0.008 * sin(u_time * 0.71 + uv.x * 15.0 + uv.y * 10.0),
-      0.010 * sin(u_time * 0.31 + uv.x * 9.0 - uv.y * 5.0)
-    );
-    vec2 cursorDistance = v_uv - u_pointer.xy;
-    float touch = exp(-cursorDistance.x * cursorDistance.x * 18.0
-      - cursorDistance.y * cursorDistance.y * 9.0) * u_pointer.z;
-    drift.x += ((u_pointer.x - 0.5) * 0.085
-      + sin(uv.y * 17.0 - u_time * 0.65) * 0.008) * touch;
-    drift.y += (u_pointer.y - 0.4) * 0.025 * touch;
-    vec3 still = texture2D(u_photo, uv).rgb;
-    vec3 moving = texture2D(u_photo, uv + drift).rgb;
-    float green = max(greenLight(still), greenLight(moving));
-    float aurora = smoothstep(0.045, 0.18, green);
-    float glow = 0.05 * sin(u_time * 0.65 + uv.x * 8.0 - uv.y * 11.0)
-      + 0.025 * sin(u_time * 1.1 - uv.x * 21.0);
+    // Broad folds alter the sampling coordinates of the photographed curtains.
+    float fold = sin(u_time * 0.33 + uv.x * 8.0 - uv.y * 4.0);
+    float ripple = sin(u_time * 0.57 - uv.x * 16.0 + uv.y * 5.0);
+    vec2 displacement = vec2(0.0075 * fold + 0.0020 * ripple,
+      0.006 * sin(u_time * 0.37 + uv.x * 10.5 + uv.y * 2.5));
+    vec2 cursorDistance = (v_uv - u_pointer.xy) * u_extent;
+    cursorDistance.x *= 2.35;
+    float touch = exp(-dot(cursorDistance, cursorDistance) * 15.0) * u_pointer.z;
+    displacement.x += (u_pointer.x - 0.5) * 0.042 * touch;
+    displacement.y += (u_pointer.y - 0.42) * 0.030 * touch;
 
-    gl_FragColor = vec4(moving + vec3(0.40, 1.0, 0.68) * glow * green, sky * edges * aurora);
+    // Use one continuous mapping across the entire sky. A per-pixel colour key
+    // can cut little holes where a green filament turns white or purple.
+    float region = curtainRegion(uv);
+    if (region < 0.001) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
+    vec2 edge = smoothstep(vec2(0.0), vec2(0.025), min(uv, 1.0 - uv));
+    vec2 sampleUV = uv + displacement * sky * region * edge;
+    vec3 original = texture2D(u_photo, uv).rgb;
+    vec3 offsetColor = texture2D(u_photo, sampleUV).rgb;
+    vec3 transported = offsetColor - starLight(sampleUV, offsetColor);
+    vec3 fixedStars = starLight(uv, original);
+    float glimmer = 0.038 * sin(u_time * 0.58 - uv.x * 7.0 + uv.y * 3.0);
+    vec3 result = transported + fixedStars + max(signedGreen(transported), 0.0) * glimmer * vec3(0.34, 1.0, 0.52);
+    gl_FragColor = vec4(result, smoothstep(0.0, 0.12, sky));
   }
 `;
 
@@ -130,15 +170,22 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
   const extent = gl.getUniformLocation(program, "u_extent");
   const time = gl.getUniformLocation(program, "u_time");
   const cursor = gl.getUniformLocation(program, "u_pointer");
+  gl.uniform2f(gl.getUniformLocation(program, "u_texel"), 1 / image.naturalWidth, 1 / image.naturalHeight);
   const clear = () => gl.clear(gl.COLOR_BUFFER_BIT);
 
   return {
     resize() {
       const { width, height } = image.getBoundingClientRect();
       if (!width || !height) return false;
-      const density = Math.min(devicePixelRatio, 1.5, 1100 / Math.max(width, height));
-      canvas.width = Math.max(1, Math.round(width * density));
-      canvas.height = Math.max(1, Math.round(height * density));
+      // Native source detail and display density determine the render size independently
+      // of the CSS crop. Wide desktop layouts should never stretch a low-resolution preview.
+      const density = Math.min(devicePixelRatio || 1, 3, Math.sqrt(8_300_000 / (width * height)));
+      const w = Math.max(1, Math.round(width * density));
+      const h = Math.max(1, Math.round(height * density));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
       gl.viewport(0, 0, canvas.width, canvas.height);
 
       const coverScale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
@@ -167,6 +214,8 @@ export function initNightMotion(figure: HTMLElement): () => void {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let renderer: ReturnType<typeof createRenderer>;
   let tried = false;
+  let source = "";
+  let disposed = false;
   let visible = false;
   let frame = 0;
   let lastDraw = 0;
@@ -175,7 +224,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
   const targetPointer = { x: 0.5, y: 0.3, strength: 0 };
 
   const render = (now: number) => {
-    if (now - lastDraw >= 1000 / 30) {
+    if (now - lastDraw >= 1000 / 30 - 1) {
       seconds += Math.min((now - lastDraw) / 1000, 0.07);
       pointer.x += (targetPointer.x - pointer.x) * 0.12;
       pointer.y += (targetPointer.y - pointer.y) * 0.12;
@@ -188,8 +237,17 @@ export function initNightMotion(figure: HTMLElement): () => void {
   const sync = () => {
     cancelAnimationFrame(frame);
     const staticImage = motion.matches || figure.hasAttribute("data-motion-paused");
-    if (staticImage) renderer?.clear();
-    if (staticImage || !visible || document.hidden || !image.naturalWidth) return;
+    const loadedSource = image.currentSrc || image.src;
+    if (loadedSource !== source) {
+      renderer?.dispose();
+      renderer = undefined;
+      tried = false;
+      source = loadedSource;
+      figure.removeAttribute("data-motion-ready");
+      canvas.style.visibility = "hidden";
+    }
+    if (staticImage) canvas.style.visibility = "hidden";
+    if (disposed || staticImage || !visible || document.hidden || !image.naturalWidth) return;
 
     if (!tried) {
       tried = true;
@@ -197,17 +255,25 @@ export function initNightMotion(figure: HTMLElement): () => void {
     }
     if (!renderer?.resize()) return;
     renderer.draw(seconds, pointer);
+    canvas.style.visibility = "visible";
     figure.setAttribute("data-motion-ready", "");
     lastDraw = performance.now();
     frame = requestAnimationFrame(render);
   };
-  const onContextLost = () => {
+  const onContextLost = (event: Event) => {
+    event.preventDefault();
     cancelAnimationFrame(frame);
     renderer = undefined;
+    canvas.style.visibility = "hidden";
     figure.removeAttribute("data-motion-ready");
+  };
+  const onContextRestored = () => {
+    tried = false;
+    sync();
   };
   const resetPointer = () => { targetPointer.strength = 0; };
   const onPointer = (event: PointerEvent) => {
+    if (!visible || motion.matches || figure.hasAttribute("data-motion-paused")) return;
     const bounds = image.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const x = (event.clientX - bounds.left) / bounds.width;
@@ -234,10 +300,12 @@ export function initNightMotion(figure: HTMLElement): () => void {
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", sync);
   canvas.addEventListener("webglcontextlost", onContextLost);
+  canvas.addEventListener("webglcontextrestored", onContextRestored);
   window.addEventListener("pointermove", onPointer, { passive: true });
   document.documentElement.addEventListener("pointerleave", resetPointer);
 
   return () => {
+    disposed = true;
     cancelAnimationFrame(frame);
     intersection.disconnect();
     resize.disconnect();
@@ -246,6 +314,7 @@ export function initNightMotion(figure: HTMLElement): () => void {
     document.removeEventListener("visibilitychange", sync);
     motion.removeEventListener("change", sync);
     canvas.removeEventListener("webglcontextlost", onContextLost);
+    canvas.removeEventListener("webglcontextrestored", onContextRestored);
     window.removeEventListener("pointermove", onPointer);
     document.documentElement.removeEventListener("pointerleave", resetPointer);
     renderer?.clear();
