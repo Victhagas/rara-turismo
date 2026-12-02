@@ -7,6 +7,8 @@ import "../styles/opening.css";
 import RestOfPage from "./RestOfPage.astro";
 import TravelStories from "./TravelStories.astro";
 import CompassPassage from "./CompassPassage.astro";
+import InkStroke from "./InkStroke.astro";
+import { travelerStories } from "../data/traveler-stories";
 
 interface Props {
   edition: "day" | "night";
@@ -25,8 +27,8 @@ const destinations = night ? [
   { name: "Quioto", country: "Japão", photo: "destino-quioto", alt: "Lanternas iluminam as fachadas de madeira de uma viela de Higashiyama" },
   { name: "Marraquexe", country: "Marrocos", photo: "destino-marraquexe", alt: "Fumaça sobe das cozinhas entre as barracas iluminadas da praça Jemaa el-Fna" },
 ] : [
-  { name: "Capri", country: "Itália", photo: "capri", alt: "Rochedos dos Faraglioni e barcos no mar de Capri" },
-  { name: "Colmar", country: "França", photo: "colmar", alt: "Casas coloridas e flores às margens do canal de Colmar" },
+  { name: "Capri", country: "Itália", photo: "capri-faraglioni", alt: "Os Faraglioni se erguem no mar azul de Capri, junto a uma encosta coberta de verde" },
+  { name: "Colmar", country: "França", photo: "colmar-petite-venise", alt: "Flores em primeiro plano e casas coloridas de enxaimel junto ao canal de Colmar" },
   { name: "Cabo da Roca", country: "Portugal", photo: "cabo-da-roca-atlantico", alt: "Ondas do Atlântico contornam os rochedos do Cabo da Roca" },
 ];
 ---
@@ -51,7 +53,7 @@ const destinations = night ? [
           <a href="#destinos">Destinos</a>
           <a href="#experiencias">Experiências</a>
           <a href="#camila">Sobre a Camila</a>
-          <a href="#relatos">Relatos</a>
+          {travelerStories.length > 0 && <a href="#relatos">Relatos</a>}
           <a href="#planejamento">Sua viagem</a>
         </nav>
         <div class="topbar-actions">
@@ -98,8 +100,8 @@ const destinations = night ? [
           <div class="invitation-inner">
             <h1 id="hero-title">Sua viagem desenhada <em>sob medida.</em></h1>
             <div class="hero-actions">
-              <a class="journey-control plan-link" href="#planejamento"><span>Planejar minha viagem</span></a>
-              <a class="journey-control explore-link" href="#destinos"><span>Ver destinos</span></a>
+              <a class="journey-control plan-link" href="#planejamento"><InkStroke shape="frame" /><span>Planejar minha viagem</span></a>
+              <a class="journey-control explore-link" href="#destinos"><InkStroke shape="underline" /><span>Ver destinos</span></a>
             </div>
           </div>
         </section>
@@ -125,8 +127,8 @@ const destinations = night ? [
                       <img src={image(destination.photo)} alt={destination.alt} loading="lazy" decoding="async" />
                     </div>
                     <figcaption>
-                      <span class="destination-country">{destination.country}</span>
                       <span class="destination-name">{destination.name}</span>
+                      <span class="destination-country">{destination.country}</span>
                     </figcaption>
                   </figure>
                 </li>

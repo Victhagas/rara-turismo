@@ -14,6 +14,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Caveat";
+  src: url("/fonts/caveat-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 :root {
   --paper: oklch(0.975 0.008 85);
   --ink: #423d3d;
@@ -28,6 +36,7 @@
   --radius: 0.5rem;
   --display: "Cormorant Garamond", Georgia, serif;
   --body: "Hanken Grotesk", Arial, sans-serif;
+  --hand: "Caveat", "Segoe Print", cursive;
   --edge: max(5vw, (100vw - 1296px) / 2);
   --header-height: 72px;
   color: var(--ink);
@@ -145,16 +154,25 @@ h2 { font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1; margin-top: 0.6rem; 
   object-fit: cover;
   border-radius: 0.25rem;
 }
-.destination img[src$="/capri.webp"] { object-position: 50% 24%; }
 .destination figcaption {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  justify-content: space-between;
-  margin-top: 0.85rem;
+  display: grid;
+  justify-items: start;
+  padding: 0.65rem 0.35rem 0.3rem;
+  font-family: var(--hand);
 }
-.destination-name { order: -1; font: 500 clamp(1.9rem, 3vw, 3rem)/1.1 var(--display); }
-.destination-country { color: var(--ink); opacity: 0.75; font-size: 0.9rem; }
+.destination-name {
+  font-size: clamp(2.2rem, 3.6vw, 3rem);
+  font-weight: 520;
+  line-height: 1;
+  transform: rotate(-1.5deg);
+  transform-origin: left bottom;
+}
+.destination-country {
+  padding-left: 0.18rem;
+  color: var(--accent);
+  font-size: clamp(1.25rem, 1.7vw, 1.48rem);
+  line-height: 1.15;
+}
 @media (max-width: 767px) {
   :root { --edge: 20px; --header-height: 64px; }
   .shell { width: calc(100% - 2 * var(--edge)); }

@@ -45,7 +45,10 @@ const fragmentSource = `
   uniform vec2 u_view;
   uniform vec2 u_drawn;
   uniform vec2 u_offset;
-  uniform float u_time;
+  uniform vec3 u_waterPhase;
+  uniform vec3 u_clothPhase;
+  // Gust strength, travelling wind patch and surface drift cycle.
+  uniform vec3 u_wind;
   varying vec2 v_screen;
 
   void main() {
@@ -58,28 +61,47 @@ const fragmentSource = `
 
     if (mask.r > 0.002) {
       float depth = smoothstep(449.0, 827.0, p.y);
-      float wave = sin(p.y * 0.090 + p.x * 0.012 - u_time * 1.8);
-      float crossing = sin(p.x * 0.032 - p.y * 0.106 + u_time * 1.4 + 0.5 * wave);
+      // Project the ripples into the lake plane: close crests are farther apart.
+      float lakeY = 65.0 * log(1.0 + max(p.y - 447.0, 0.0) / 80.0);
+      float windPatch = sin(p.x * 0.0052 - lakeY * 0.067 + u_wind.y);
+      float swell = sin(lakeY * 0.42 + p.x * 0.012 - u_waterPhase.x + 0.64 * windPatch);
+      float crossing = sin(lakeY * 0.79 - p.x * 0.021 - u_waterPhase.y + 0.44 * swell);
+      float ripple = sin(lakeY * 1.56 + p.x * 0.046 - u_waterPhase.z + crossing);
+      float chop = mix(0.48, 1.0, u_wind.x) * (0.85 + 0.15 * windPatch);
       vec2 displacement = vec2(
-        (wave + 0.48 * crossing) * mix(0.38, 3.5, depth),
-        (0.48 * wave + crossing) * mix(0.16, 1.9, depth)
-      );
-      vec2 samplePoint = uv + displacement * mask.r / size;
-      color = texture2D(u_photo, samplePoint).rgb;
-      alpha = min(mask.r, texture2D(u_mask, samplePoint).r);
+        0.82 * swell + 0.51 * crossing + 0.18 * ripple,
+        0.30 * swell + 0.61 * crossing + 0.32 * ripple
+      ) * mix(0.3, 3.1, depth) * chop;
+      // Let reflections drift with the surface. The second sample carries them
+      // across the first sample's wrap, so the entire lake never rocks back.
+      float drift = fract(u_wind.z + p.x * 0.00068 - lakeY * 0.007);
+      float weight = smoothstep(0.0, 1.0, 1.0 - abs(2.0 * drift - 1.0));
+      vec2 flow = vec2(2.6, -1.7) * mix(0.16, 1.0, depth);
+      vec2 center = uv + displacement * mask.r / size;
+      vec2 first = center + flow * (drift - 0.5) * mask.r / size;
+      vec2 second = center + flow * (fract(drift + 0.5) - 0.5) * mask.r / size;
+      color = mix(texture2D(u_photo, second).rgb, texture2D(u_photo, first).rgb, weight);
+      alpha = min(mask.r, texture2D(u_mask, center).r);
       float highlight = smoothstep(0.60, 0.94, dot(color, vec3(0.24, 0.60, 0.16)));
-      color += 0.052 * highlight * sin(p.x * 0.072 + p.y * 0.044 - u_time * 2.3 + crossing);
-    } else if (p.x >= 1642.0 && p.x <= 1732.0 && p.y >= 214.0 && p.y <= 279.0) {
-      float looseEdge = smoothstep(1643.0, 1724.0, p.x);
-      float fold = (p.x - 1643.0) * 0.091 + (p.y - 220.0) * 0.018 - u_time * 3.2;
-      float gust = 0.65 + 0.35 * sin(u_time * 0.89 + 1.0);
-      vec2 displacement = vec2(1.65 * sin(fold + 0.85), 4.05 * sin(fold)) * looseEdge * gust;
+      color += highlight * chop * (0.031 * ripple + 0.012 * crossing);
+    } else if (p.x >= 1642.0 && p.x <= 1732.0 && p.y >= 212.0 && p.y <= 280.0) {
+      float along = clamp((p.x - 1643.0) / 81.0, 0.0, 1.0);
+      float hem = clamp((p.y - 222.0 - 14.0 * along) / (48.0 - 12.0 * along), 0.0, 1.0);
+      float release = smoothstep(0.035, 1.0, along);
+      float lift = sin(3.2 * along - u_clothPhase.z - 0.28 * hem);
+      float fold = 7.3 * along + 0.73 * hem - u_clothPhase.x + 0.58 * lift;
+      float flutter = 12.6 * along - 0.68 * hem - u_clothPhase.y + 0.58 * sin(fold);
+      float breeze = mix(0.44, 1.12, u_wind.x);
+      vec2 displacement = release * vec2(
+        breeze * (1.5 * cos(fold) + 0.56 * sin(flutter)),
+        2.30 * lift + breeze * (3.2 * sin(fold) + (0.45 + 0.52 * hem) * sin(flutter))
+      );
       vec2 samplePoint = uv + displacement / size;
       float movingCloth = texture2D(u_mask, samplePoint).g;
       // Include the cloth's new outline and the narrow strip of hillside it uncovers.
       alpha = max(mask.g, movingCloth);
       color = texture2D(u_photo, samplePoint).rgb;
-      color *= 1.0 + 0.085 * sin(fold - 0.45) * looseEdge * gust * movingCloth;
+      color *= 1.0 + release * breeze * movingCloth * (0.043 * cos(fold) + 0.018 * cos(flutter));
     } else {
       gl_FragColor = vec4(0.0);
       return;
@@ -178,7 +200,10 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     const view = gl.getUniformLocation(program, "u_view");
     const drawn = gl.getUniformLocation(program, "u_drawn");
     const offset = gl.getUniformLocation(program, "u_offset");
-    const time = gl.getUniformLocation(program, "u_time");
+    const waterPhase = gl.getUniformLocation(program, "u_waterPhase");
+    const clothPhase = gl.getUniformLocation(program, "u_clothPhase");
+    const wind = gl.getUniformLocation(program, "u_wind");
+    const turn = 2 * Math.PI;
 
     const resize = () => {
       const width = canvas.clientWidth;
@@ -207,7 +232,17 @@ function createRenderer(canvas: HTMLCanvasElement, image: HTMLImageElement) {
     return {
       resize,
       draw(seconds: number) {
-        gl.uniform1f(time, seconds % (200 * Math.PI));
+        // Breezes arrive over several time scales. Slowly changing phase speed
+        // keeps adjacent folds related without making the whole scene restart.
+        const gust = 0.5 + 0.23 * Math.sin(seconds * turn / 18.7) +
+          0.18 * Math.sin(seconds * turn / 51.1 + 1.7) + 0.09 * Math.sin(seconds * turn / 78.6 - 0.5);
+        const waterTime = seconds + 1.8 * Math.sin(seconds * 0.178 + 0.4) + 2.34 * Math.sin(seconds * 0.069);
+        const clothTime = seconds + 1.65 * Math.sin(seconds * 0.252 + 0.1) + 2.25 * Math.sin(seconds * 0.083 - 0.9);
+        gl.uniform3f(wind, gust, (seconds * 0.22) % turn, (waterTime / 8.9) % 1);
+        gl.uniform3f(waterPhase, (waterTime * 1.12) % turn, (waterTime * 1.64) % turn,
+          (waterTime * 2.57 + Math.sin(seconds * 0.27)) % turn);
+        gl.uniform3f(clothPhase, (clothTime * 2.62) % turn,
+          (clothTime * 3.8 + Math.sin(seconds * 0.69)) % turn, (seconds * 0.73) % turn);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       },
       dispose,

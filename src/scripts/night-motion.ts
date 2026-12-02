@@ -31,13 +31,15 @@ const fragmentSource = `
 
   // Isolate point highlights in both image axes. A long, thin curtain remains bright
   // along one axis, while an individual star has darker sky around it in both.
-  vec3 starLight(vec2 at, vec3 color) {
-    if (min(color.r, color.b) < 0.025) return vec3(0.0);
+  vec3 starLight(vec2 at, vec3 color, out vec3 localDetail) {
+    localDetail = vec3(0.0);
+    if (max(color.g, min(color.r, color.b)) < 0.025) return vec3(0.0);
     vec2 d = u_texel * 1.7;
     vec3 across = 0.5 * (texture2D(u_photo, at + vec2(d.x, 0.0)).rgb
       + texture2D(u_photo, at - vec2(d.x, 0.0)).rgb);
     vec3 along = 0.5 * (texture2D(u_photo, at + vec2(0.0, d.y)).rgb
       + texture2D(u_photo, at - vec2(0.0, d.y)).rgb);
+    localDetail = color - 0.5 * (across + along);
     vec3 peak = max(color - max(across, along), 0.0);
     float neutral = min(min(peak.r, peak.g), peak.b);
     return peak * smoothstep(0.025, 0.12, neutral);
@@ -68,28 +70,23 @@ const fragmentSource = `
     return 1.0 - smoothstep(limit - 0.085, limit, uv.y);
   }
 
-  vec2 brushOffset(out float density) {
-    // Measure radii in screen space so the brush stays round in either crop.
+  vec2 brushOffset() {
+    if (u_pointer.z < 0.001) return vec2(0.0);
+    // Work in brush radii on the display so portrait and landscape get the same bend.
     vec2 aspect = vec2(u_extent.x * u_texel.y / (u_extent.y * u_texel.x), 1.0);
-    vec2 leading = (v_uv - u_pointer.xy) * aspect;
-    vec2 stroke = (u_pointer.xy - u_trail) * aspect;
-    // Keep the trailing contact beside the cursor, even after a fast sweep.
-    stroke *= min(1.0, 0.65 * u_brushRadius / max(length(stroke), 0.0001));
-    vec2 trailing = leading + stroke;
-    float spread = 0.5 / (u_brushRadius * u_brushRadius);
-    float distanceInRadii = length(leading) / u_brushRadius;
-    float envelope = 1.0 - smoothstep(1.5, 2.2, distanceInRadii);
-    float radiusSquared = dot(leading, leading) * spread;
-    float press = exp(-radiusSquared);
-    float wake = exp(-dot(trailing, trailing) * spread * 1.35);
-    // Inverse texture mapping samples towards the pointer to push the visible folds
-    // away from it. The longer-lived contact also carries the curtain during a stroke.
-    vec2 offset = 0.76 * press * leading + 0.09 * wake * trailing + 0.36 * wake * stroke;
-    // As the curtain spreads around the brush, fewer luminous filaments occupy
-    // its center. Model the local change in density along with the displacement.
-    float strength = u_pointer.z * envelope;
-    density = 1.0 - strength * 0.89 * press * max(0.0, 1.0 - 0.45 * radiusSquared);
-    return -offset * u_extent / aspect * strength;
+    vec2 p = (v_uv - u_pointer.xy) * aspect / u_brushRadius;
+    float reach = 1.0 - smoothstep(0.0, 2.0, length(p));
+    if (reach <= 0.0) return vec2(0.0);
+    vec2 stroke = (u_pointer.xy - u_trail) * aspect / u_brushRadius;
+    stroke /= sqrt(1.0 + dot(stroke, stroke));
+    float contact = reach * u_pointer.z;
+    // A local twist rolls neighbouring strands together. Dragging carries the
+    // folds in the direction of travel; a resting pointer leaves a gentle bow.
+    float angle = contact * (0.68 + 0.38 * stroke.x - 0.18 * stroke.y);
+    float s = sin(angle), c = cos(angle);
+    vec2 bent = vec2(c * p.x - s * p.y, s * p.x + c * p.y);
+    bent -= contact * reach * (vec2(0.23, -0.09) + 0.65 * stroke);
+    return (bent - p) * u_brushRadius * u_extent / aspect;
   }
 
   void main() {
@@ -111,17 +108,20 @@ const fragmentSource = `
     // can cut little holes where a green filament turns white or purple.
     float region = curtainRegion(uv);
     vec2 edge = smoothstep(vec2(0.0), vec2(0.025), min(uv, 1.0 - uv));
-    float density;
-    vec2 brush = brushOffset(density);
+    vec2 brush = brushOffset();
     vec2 offset = (displacement * region + brush) * sky * edge;
     vec2 sampleUV = uv + offset * openSky(uv + offset);
     vec3 offsetColor = texture2D(u_photo, sampleUV).rgb;
-    vec3 transported = offsetColor - starLight(sampleUV, offsetColor);
-    vec3 fixedStars = starLight(uv, original);
+    vec3 detail, unused;
+    vec3 transported = offsetColor - starLight(sampleUV, offsetColor, detail);
+    vec3 fixedStars = starLight(uv, original, unused);
+    // Restore fine contrast in the green rays after bilinear resampling. Limit
+    // the correction in highlights, dark sky and along the horizon.
+    float curtain = sky * smoothstep(0.035, 0.22, signedGreen(transported));
+    transported += curtain * 0.32 * clamp(detail, -0.04, 0.04);
     float glimmer = 0.038 * sin(u_time * 0.58 - uv.x * 7.0 + uv.y * 3.0);
-    vec3 nightFloor = min(transported, vec3(0.025, 0.035, 0.05));
-    vec3 luminous = (transported - nightFloor) * mix(1.0, density, sky);
-    vec3 result = nightFloor + luminous + fixedStars + max(signedGreen(luminous), 0.0) * glimmer * sky * region * vec3(0.34, 1.0, 0.52);
+    vec3 result = transported + fixedStars
+      + max(signedGreen(transported), 0.0) * glimmer * sky * region * vec3(0.34, 1.0, 0.52);
     gl_FragColor = vec4(result, 1.0);
   }
 `;
