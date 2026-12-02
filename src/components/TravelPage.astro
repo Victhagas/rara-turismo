@@ -17,6 +17,8 @@ interface Props {
 const base = import.meta.env.BASE_URL;
 const review = import.meta.env.PUBLIC_GITHUB_PREVIEW === "true";
 const night = Astro.props.edition === "night";
+const wordmark = `${base}brand/${night ? "logo-light" : "logo"}.svg?v=thorin`;
+const monogram = `${base}brand/monogram.svg?v=thorin`;
 const image = (name) => `${base}images/${name}.webp`;
 const cover = night
   ? { photo: "tromso-panorama", alt: "Cortinas de aurora sobre o fiorde, com a ponte e as luzes de Tromsø à direita", place: "Tromsø, Noruega", width: 1923, height: 818 }
@@ -40,14 +42,17 @@ const destinations = night ? [
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Roteiros sob medida, indicação de hotéis e apoio durante a viagem com a Rara Turismo." />
     <title>{review ? (night ? "Prévia noturna | Rara Turismo" : "Prévia técnica | Rara Turismo") : "Rara Turismo | Viagens sob medida"}</title>
-    <link rel="icon" type="image/svg+xml" href={`${base}brand/monogram.svg`} />
+    <link rel="icon" type="image/svg+xml" href={monogram} />
   </head>
   <body>
     <canvas class="site-environment" aria-hidden="true"></canvas>
     <header class="topbar">
       <div class="shell topbar-inner">
         <a class="brand" href="#topo">
-          <img src={`${base}brand/${night ? "logo-light" : "logo"}.svg`} alt="Rara Turismo" width="106" height="44" />
+          <picture>
+            <source media="(max-width: 767px)" srcset={monogram} width="132" height="133" />
+            <img src={wordmark} alt="Rara Turismo" width="151" height="79" />
+          </picture>
         </a>
         <nav class="site-nav" id="site-nav" aria-label="Navegação principal">
           <a href="#destinos">Destinos</a>
@@ -90,7 +95,7 @@ const destinations = night ? [
               <canvas class="hero-motion" aria-hidden="true"></canvas>
             </figure>
           </div>
-          <img class="opening-signature" src={`${base}brand/${night ? "logo-light" : "logo"}.svg`} alt="Rara Turismo" width="201" height="83" />
+          <img class="opening-signature" src={wordmark} alt="Rara Turismo" width="151" height="79" />
           <span class="scene-caption">{cover.place}</span>
           <a class="opening-next" href="#convite" aria-label="Continuar para a apresentação">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-6-6 6 6 6-6"/></svg>
@@ -212,6 +217,9 @@ const destinations = night ? [
         let target = current?.id ?? "";
         if (target === "experiencias") {
           target = document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.id ?? target;
+        }
+        if (target === "relatos") {
+          target = current?.querySelector<HTMLElement>("article:not([hidden])")?.id ?? target;
         }
         if (target === "destinos") {
           const cards = [...document.querySelectorAll<HTMLElement>(".destination")];

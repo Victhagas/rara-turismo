@@ -1,6 +1,6 @@
 ---
 import InkStroke from "./InkStroke.astro";
-import { travelerStories } from "../data/traveler-stories";
+import TravelerAlbum from "./TravelerAlbum.astro";
 
 interface Props {
   base: string;
@@ -118,32 +118,7 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
   </div>
 </section>
 
-{travelerStories.length > 0 && <section class="traveler-section" id="relatos" aria-labelledby="traveler-heading">
-  <div class="stories-shell">
-    <div class="traveler-heading">
-      <h2 id="traveler-heading">Viagens realizadas</h2>
-    </div>
-    {travelerStories.map((story) => (
-      <article class="traveler-story">
-        <div>
-          <h3>{story.destination}</h3>
-          <figure>
-            <blockquote>{story.quote}</blockquote>
-            <figcaption>{story.traveler}</figcaption>
-          </figure>
-        </div>
-        <div class="traveler-photos">
-          {story.photos.map((photo) => (
-            <figure>
-              <img src={`${base}images/${photo.file}`} alt={photo.alt} loading="lazy" decoding="async" />
-              {photo.caption && <figcaption>{photo.caption}</figcaption>}
-            </figure>
-          ))}
-        </div>
-      </article>
-    ))}
-  </div>
-</section>}
+<TravelerAlbum {base} {night} />
 
 <script>
   const stories = document.querySelector<HTMLElement>("[data-travel-stories]");
@@ -196,7 +171,7 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
 
 <style>
   .stories-shell { width: min(90%, 72rem); margin-inline: auto; }
-  .stories-section, .camila-section, .traveler-section { position: relative; }
+  .stories-section, .camila-section { position: relative; }
   .stories-section { padding-block: clamp(3rem, 8svh, 6rem) clamp(5rem, 12svh, 9rem); }
   h2 { margin: 0; font-size: clamp(2.8rem, 5.5vw, 4.75rem); line-height: 1.02; }
   .stories-heading { display: grid; justify-items: center; text-align: center; gap: clamp(1.4rem, 3.5svh, 2.2rem); }
@@ -241,12 +216,6 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
     text-align: center;
     text-wrap: pretty;
   }
-  .traveler-story h3 {
-    font: 500 clamp(2.2rem, 4vw, 3.8rem)/1 var(--display);
-    letter-spacing: -0.035em;
-    margin: 0.85rem 0 1.3rem;
-    text-wrap: balance;
-  }
   .camila-copy > p {
     font-size: clamp(1.02rem, 1.35vw, 1.125rem);
     line-height: 1.65;
@@ -263,21 +232,12 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
   .camila-portrait img { height: auto; border-radius: var(--radius); }
   :global([data-theme="day"]) .camila-portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 73%; }
   .camila-copy > p { margin-top: 1.2rem; max-width: 42ch; }
-  .traveler-section { padding-block: clamp(4rem, 10svh, 7.5rem); }
-  .traveler-heading { display: grid; gap: 1rem; justify-items: center; text-align: center; }
-  .traveler-story { display: grid; gap: clamp(2rem, 6vw, 5rem); grid-template-columns: 0.85fr 1.65fr; align-items: center; margin-top: 2.25rem; }
-  .traveler-story blockquote { margin: 1rem 0; font-size: 1.15rem; }
-  .traveler-story figcaption { font-size: 0.9rem; }
-  .traveler-photos { display: grid; gap: 1rem; }
-  .traveler-photos img { border-radius: var(--radius); }
-  .traveler-photos figcaption { margin-top: 0.5rem; }
   @media (max-width: 767px) {
     .story-postcard img { aspect-ratio: 1.36; }
     .story-note { padding-inline: 0.35rem; }
     .story-tabs { column-gap: 0; }
     .camila-grid { grid-template-columns: 1fr; gap: 1.7rem; }
     .camila-portrait { width: min(72%, 22rem); }
-    .traveler-story { grid-template-columns: 1fr; gap: 1rem; }
   }
   @media (prefers-reduced-motion: no-preference) {
     :global(html:not([data-motion-paused])) .story-panel:not([hidden]) {

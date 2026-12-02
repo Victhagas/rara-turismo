@@ -7,8 +7,8 @@
 }
 
 @font-face {
-  font-family: "Hanken Grotesk";
-  src: url("/fonts/hanken-grotesk.woff2") format("woff2");
+  font-family: "Jost";
+  src: url("/fonts/jost-latin.woff2") format("woff2");
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -35,7 +35,7 @@
   --panel-light: var(--paper);
   --radius: 0.5rem;
   --display: "Cormorant Garamond", Georgia, serif;
-  --body: "Hanken Grotesk", Arial, sans-serif;
+  --body: "Dunbar Tall", Jost, Arial, sans-serif;
   --hand: "Caveat", "Segoe Print", cursive;
   --edge: max(5vw, (100vw - 1296px) / 2);
   --header-height: 72px;

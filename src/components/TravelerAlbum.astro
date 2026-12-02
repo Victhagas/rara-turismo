@@ -1,0 +1,202 @@
+---
+import { travelerStories } from "../data/traveler-stories";
+
+interface Props {
+  base: string;
+  night: boolean;
+}
+const { base, night } = Astro.props;
+const edition = night ? "night" : "day";
+const openingStory = night ? "juliana-tiago" : "isadora-felipe";
+---
+
+{travelerStories.length > 0 && (
+  <section class="traveler-album" id="relatos" aria-labelledby="album-title" data-first={openingStory}>
+    <h2 id="album-title">Viagens realizadas</h2>
+    <div class="album-controls" role="group" aria-label="Navegação entre relatos" hidden>
+      <button type="button" data-prev-story aria-label="Relato anterior">←</button>
+      <label class="album-picker">
+        <span class="sr-only">Escolher relato</span>
+        <select>
+          {travelerStories.map(story => <option value={story.id}>{story.traveler}</option>)}
+        </select>
+        <svg viewBox="0 0 16 10" aria-hidden="true" focusable="false">
+          <path d="m2 2 6 5.5L14 2" fill="none" stroke="currentColor" stroke-width="1.5" />
+        </svg>
+      </label>
+      <button type="button" data-next-story aria-label="Próximo relato">→</button>
+      <span class="sr-only" role="status"></span>
+    </div>
+
+    {travelerStories.map(story => (
+      <article class="album-story" id={`relato-${story.id}`} aria-label={`${story.traveler} · ${story.destination}`}>
+        <div class="album-page">
+          <div class="album-photos">
+            {story.photos[edition].map(photo => (
+              <a class="album-print" href={`${base}images/${photo.file}`} aria-label={`Ampliar foto. ${photo.alt}`}>
+                <img src={`${base}images/${photo.file}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
+              </a>
+            ))}
+          </div>
+          <h3>{story.destination}</h3>
+        </div>
+        <figure class="album-words">
+          <blockquote>
+            {story.quote.map(paragraph => <p>{paragraph}</p>)}
+          </blockquote>
+          <figcaption>{story.traveler}</figcaption>
+        </figure>
+      </article>
+    ))}
+
+    <dialog class="album-viewer" aria-label="Foto da viagem ampliada">
+      <button type="button" aria-label="Fechar foto" autofocus>×</button>
+      <img alt="" />
+    </dialog>
+  </section>
+)}
+
+<script>
+  const album = document.querySelector<HTMLElement>(".traveler-album");
+  if (album) {
+    const controls = album.querySelector<HTMLElement>(".album-controls")!;
+    const select = controls.querySelector("select")!;
+    const articles = [...album.querySelectorAll<HTMLElement>(".album-story")];
+    const status = controls.querySelector<HTMLElement>('[role="status"]')!;
+    const previous = controls.querySelector<HTMLButtonElement>("[data-prev-story]")!;
+    const next = controls.querySelector<HTMLButtonElement>("[data-next-story]")!;
+
+    const show = (id: string) => {
+      const index = articles.findIndex(article => article.id === "relato-" + id);
+      if (index < 0) return;
+      for (const [i, article] of articles.entries()) article.hidden = i !== index;
+      select.selectedIndex = index;
+      const article = articles[index];
+      previous.setAttribute("aria-controls", article.id);
+      next.setAttribute("aria-controls", article.id);
+      status.textContent = `Relato ${index + 1} de ${articles.length}. ${article.getAttribute("aria-label")}.`;
+    };
+    const readLink = () => {
+      const article = articles.find(article => "#" + article.id === location.hash);
+      if (!article) return false;
+      show(article.id.slice("relato-".length));
+      album.scrollIntoView({ block: "start", behavior: "instant" });
+      return true;
+    };
+    const selectStory = (id: string) => {
+      show(id);
+      if (location.hash.startsWith("#relato-")) {
+        history.replaceState(history.state, "", "#relato-" + id);
+      }
+    };
+    const turn = (direction: number) => {
+      const index = (select.selectedIndex + direction + articles.length) % articles.length;
+      selectStory(select.options[index].value);
+    };
+    previous.addEventListener("click", () => turn(-1));
+    next.addEventListener("click", () => turn(1));
+    select.addEventListener("change", () => selectStory(select.value));
+    controls.hidden = false;
+    if (!readLink()) show(album.dataset.first || select.value);
+    window.addEventListener("hashchange", readLink);
+
+    const viewer = album.querySelector<HTMLDialogElement>(".album-viewer")!;
+    const fullPhoto = viewer.querySelector("img")!;
+    const close = viewer.querySelector("button")!;
+    let openedBy: HTMLAnchorElement | undefined;
+    album.addEventListener("click", event => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>(".album-print");
+      if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !viewer.showModal) return;
+      const photo = link.querySelector("img")!;
+      event.preventDefault();
+      openedBy = link;
+      fullPhoto.alt = photo.alt;
+      fullPhoto.src = link.href;
+      viewer.showModal();
+      close.focus({ preventScroll: true });
+    });
+    close.addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", event => { if (event.target === viewer) viewer.close(); });
+    viewer.addEventListener("close", () => {
+      fullPhoto.removeAttribute("src");
+      openedBy?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .traveler-album {
+    width: min(90%, 72rem);
+    margin-inline: auto;
+    padding-block: clamp(4rem, 9svh, 7rem) clamp(5rem, 12svh, 9rem);
+  }
+  .traveler-album h2 {
+    margin: 0;
+    text-align: center;
+    font-size: clamp(2.8rem, 5.5vw, 4.75rem);
+    line-height: 1.02;
+  }
+  .album-controls { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 1.2rem auto 0; }
+  .album-controls[hidden], .album-story[hidden] { display: none; }
+  .album-controls button {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule);
+    color: var(--ink); background: transparent; font: 1.12rem var(--body); cursor: pointer;
+  }
+  .album-controls button:hover { border-color: var(--accent); }
+  .album-picker { position: relative; color: var(--ink); }
+  .album-picker select {
+    appearance: none; background: transparent; color: inherit; border: 0;
+    padding: 0.35rem 1.5rem 0.35rem 0.7rem; min-height: 44px;
+    font: 500 1.4rem/1.2 var(--hand); cursor: pointer;
+  }
+  .album-picker option { color: var(--ink); background: var(--paper); font: 1rem var(--body); }
+  .album-picker svg { position: absolute; width: 11px; right: 0.4rem; top: 46%; pointer-events: none; }
+  .album-story {
+    display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    align-items: center; gap: clamp(2.3rem, 5vw, 4.8rem);
+    padding-top: clamp(2.1rem, 5svh, 4rem);
+  }
+  .album-photos {
+    display: flex; justify-content: center; align-items: center;
+    gap: clamp(0.65rem, 1.4vw, 1.3rem); min-width: 0;
+  }
+  .album-print {
+    display: block; min-width: 0; width: fit-content; max-width: 100%;
+    padding: clamp(0.25rem, 0.5vw, 0.45rem);
+    background: #f8f3e8; box-shadow: 0 2px 7px rgb(20 27 27 / 15%);
+    transform: rotate(-1.5deg); cursor: zoom-in;
+  }
+  .album-print:nth-child(2) { transform: translateY(0.85rem) rotate(2deg); }
+  .album-print img { display: block; width: auto; max-width: 100%; height: auto; max-height: 24rem; }
+  .album-page h3 {
+    margin: 1.25rem 0 0; color: var(--accent); text-align: center;
+    font: 500 clamp(1.7rem, 2.6vw, 2.25rem)/1.1 var(--hand);
+  }
+  .album-words { margin: 0; }
+  .album-words blockquote {
+    margin: 0; font: 500 clamp(1.3rem, 1.55vw, 1.55rem)/1.37 var(--display);
+    text-wrap: pretty;
+  }
+  .album-words blockquote p + p { margin-top: 0.65em; }
+  .album-words blockquote p:first-child::before { content: "“"; }
+  .album-words blockquote p:last-child::after { content: "”"; }
+  .album-words figcaption { margin-top: 0.8rem; font: 500 1.6rem/1.15 var(--hand); color: var(--accent); }
+  .album-viewer {
+    position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+    margin: 0; border: 0; padding: 3.5rem 1rem 1.5rem; background: rgb(7 12 18 / 94%); color: white;
+  }
+  .album-viewer[open] { display: grid; place-items: center; }
+  .album-viewer::backdrop { background: rgb(4 8 12 / 80%); }
+  .album-viewer img { width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 5rem); object-fit: contain; }
+  .album-viewer button {
+    position: absolute; top: 0.6rem; right: 1rem; width: 44px; height: 44px;
+    border: 1px solid rgb(255 255 255 / 45%); border-radius: 50%;
+    background: #111920; color: white; font: 1.65rem/1 var(--body); cursor: pointer;
+  }
+  @media (max-width: 767px) {
+    .album-story { grid-template-columns: 1fr; gap: 1.45rem; }
+    .album-page { max-width: 33rem; width: 100%; margin: 0 auto; }
+    .album-print img { max-height: min(20rem, 53svh); }
+    .album-words { width: min(100%, 36rem); margin-inline: auto; }
+  }
+</style>
