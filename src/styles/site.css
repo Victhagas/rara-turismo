@@ -14,14 +14,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Caveat";
-  src: url("/fonts/caveat-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-}
-
 :root {
   --paper: oklch(0.975 0.008 85);
   --ink: #423d3d;
@@ -36,7 +28,6 @@
   --radius: 0.5rem;
   --display: "Cormorant Garamond", Georgia, serif;
   --body: "Dunbar Tall", Jost, Arial, sans-serif;
-  --hand: "Caveat", "Segoe Print", cursive;
   --edge: max(5vw, (100vw - 1296px) / 2);
   --header-height: 72px;
   color: var(--ink);
@@ -157,21 +148,20 @@ h2 { font-size: clamp(2.7rem, 6vw, 5.1rem); line-height: 1; margin-top: 0.6rem; 
 .destination figcaption {
   display: grid;
   justify-items: start;
-  padding: 0.65rem 0.35rem 0.3rem;
-  font-family: var(--hand);
+  gap: 0.15rem;
+  padding: 0.8rem 0.35rem 0.3rem;
+  font-family: var(--body);
 }
 .destination-name {
-  font-size: clamp(2.2rem, 3.6vw, 3rem);
-  font-weight: 520;
-  line-height: 1;
-  transform: rotate(-1.5deg);
-  transform-origin: left bottom;
+  font-size: clamp(1.6rem, 2.5vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
 }
 .destination-country {
-  padding-left: 0.18rem;
   color: var(--accent);
-  font-size: clamp(1.25rem, 1.7vw, 1.48rem);
-  line-height: 1.15;
+  font-size: clamp(1rem, 1.2vw, 1.12rem);
+  line-height: 1.3;
 }
 @media (max-width: 767px) {
   :root { --edge: 20px; --header-height: 64px; }

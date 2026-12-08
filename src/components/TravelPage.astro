@@ -8,7 +8,7 @@ import RestOfPage from "./RestOfPage.astro";
 import TravelStories from "./TravelStories.astro";
 import CompassPassage from "./CompassPassage.astro";
 import InkStroke from "./InkStroke.astro";
-import { travelerStories } from "../data/traveler-stories";
+import { storiesForEdition } from "../data/traveler-stories";
 
 interface Props {
   edition: "day" | "night";
@@ -23,7 +23,6 @@ const image = (name) => `${base}images/${name}.webp`;
 const cover = night
   ? { photo: "tromso-panorama", alt: "Cortinas de aurora sobre o fiorde, com a ponte e as luzes de Tromsø à direita", place: "Tromsø, Noruega", width: 1923, height: 818 }
   : { photo: "lago-de-como-panorama", alt: "Águas azuis do Lago de Como com um barco de madeira, flores e a bandeira italiana junto à margem", place: "Lago de Como, Itália", width: 1902, height: 827 };
-const whatsapp = "https://wa.me/5521965094778?text=Ol%C3%A1%2C%20Rara!%20Vi%20o%20site%20de%20voc%C3%AAs%20e%20gostaria%20de%20planejar%20uma%20viagem.";
 const destinations = night ? [
   { name: "Paris", country: "França", photo: "destino-paris", alt: "A Ópera Garnier iluminada em Paris" },
   { name: "Quioto", country: "Japão", photo: "destino-quioto", alt: "Lanternas iluminam as fachadas de madeira de uma viela de Higashiyama" },
@@ -58,7 +57,7 @@ const destinations = night ? [
           <a href="#destinos">Destinos</a>
           <a href="#experiencias">Experiências</a>
           <a href="#camila">Sobre a Camila</a>
-          {travelerStories.length > 0 && <a href="#relatos">Relatos</a>}
+          {storiesForEdition(Astro.props.edition).length > 0 && <a href="#relatos">Relatos</a>}
           <a href="#planejamento">Sua viagem</a>
         </nav>
         <div class="topbar-actions">
@@ -144,10 +143,10 @@ const destinations = night ? [
       </section>
       <CompassPassage />
       <TravelStories {base} {night} />
-      <RestOfPage {whatsapp} {base} {review} />
+      <RestOfPage {base} {review} />
     </main>
 
-    <RestOfPage {whatsapp} {base} {review} footer />
+    <RestOfPage {base} {review} footer />
     <script>
       import { initOpening } from "../scripts/opening";
       import { initEnvironment } from "../scripts/environment";
@@ -219,7 +218,8 @@ const destinations = night ? [
           target = document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.id ?? target;
         }
         if (target === "relatos") {
-          target = current?.querySelector<HTMLElement>("article:not([hidden])")?.id ?? target;
+          const story = current?.querySelector<HTMLElement>(".album-story:not([hidden])");
+          if (story?.dataset.inOtherEdition === "true") target = story.id;
         }
         if (target === "destinos") {
           const cards = [...document.querySelectorAll<HTMLElement>(".destination")];

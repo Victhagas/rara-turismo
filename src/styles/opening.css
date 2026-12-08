@@ -75,11 +75,11 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0.42rem 1.25rem 0.57rem;
+  padding: 0.58rem 1.25rem;
   border: 0;
   background: transparent;
   color: var(--ink);
-  font: 560 clamp(1.38rem, 1.65vw, 1.62rem)/1.15 var(--hand);
+  font: 500 clamp(1rem, 1.3vw, 1.15rem)/1.25 var(--body);
   text-align: center;
   cursor: pointer;
   transition: color 180ms ease;

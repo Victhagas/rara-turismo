@@ -1,13 +1,14 @@
 ---
 import TripBrief from "./TripBrief.astro";
 interface Props {
-  whatsapp: string;
   base: string;
   footer?: boolean;
   review?: boolean;
 }
 
-const { whatsapp, base, footer = false, review = false } = Astro.props;
+const { base, footer = false, review = false } = Astro.props;
+const phone = "5521990207949";
+const whatsapp = `https://wa.me/${phone}`;
 const contact = (href: string) => review ? { "aria-disabled": "true" } : { href };
 const services = [
   ["Roteiros sob medida", "O roteiro parte do que você quer fazer. Organizamos viagens pelo Brasil e por destinos como Itália, Grécia, Tailândia e países nórdicos."],
@@ -28,14 +29,17 @@ const questions = [
 {footer ? (
   <footer class="contact" id="contato" aria-labelledby="contact-title">
     <div class="section-shell contact-inner">
-      <h2 id="contact-title">Fale com a Camila.</h2>
-      <a class="button button-primary contact-button" href={whatsapp} target="_blank" rel="noopener">Chamar no WhatsApp</a>
+      <h2 id="contact-title">
+        <a class="contact-button" href={whatsapp} target="_blank" rel="noopener">
+          Fale conosco <span aria-hidden="true">↗</span>
+        </a>
+      </h2>
       <div class="contact-meta">
         <a class="footer-brand" href="#topo">
           <img src={`${base}brand/logo-light.svg?v=thorin`} alt="Rara Turismo" width="151" height="79" loading="lazy" />
         </a>
         <div class="footer-links">
-          <a {...contact("tel:+5521965094778")}>(21) 96509-4778</a>
+          <a href={`tel:+${phone}`}>+55 (21) 99020-7949</a>
           <a {...contact("https://www.instagram.com/raraturismo/")}>Instagram</a>
           <a href={`${base}creditos-fotograficos.html`}>Créditos fotográficos</a>
         </div>
@@ -56,7 +60,7 @@ const questions = [
       </ul>
     </section>
 
-    <TripBrief {review} />
+    <TripBrief {whatsapp} />
 
     <section class="section-shell faq" aria-labelledby="faq-title">
       <h2 id="faq-title">Perguntas frequentes</h2>
@@ -144,8 +148,9 @@ const questions = [
   .contact { color: var(--panel-light); background: color-mix(in srgb, var(--panel-dark) 82%, transparent); }
   .contact-inner { padding-block: clamp(4.5rem, 9vw, 7rem); }
   .contact h2 { max-width: 48rem; font-size: clamp(3rem, 7vw, 4.5rem); }
-  .contact-button { margin-top: 2.5rem; border-radius: 999px; padding: 1rem 1.75rem; color: #423d3d; background: var(--gold); }
-  .contact-button:not([aria-disabled="true"]):hover { background: color-mix(in srgb, var(--gold) 85%, white); }
+  .contact-button { display: inline-flex; align-items: baseline; gap: 0.24em; min-height: 44px; }
+  .contact-button span { color: var(--gold); font: 400 0.52em var(--body); }
+  .contact-button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.12em; }
 
   .contact-meta {
     display: flex;

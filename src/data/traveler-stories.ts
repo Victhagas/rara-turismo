@@ -36,14 +36,13 @@ export const travelerStories: TravelerStory[] = [
           alt: "Uma rede colorida com um viajante deitado à sombra de uma árvore.",
           width: 1080, height: 1440,
         },
-      ],
-      night: [
         {
           file: "relatos/isadora-felipe-poente-nas-dunas.webp",
           alt: "O sol se põe atrás das dunas e ilumina de laranja a água entre elas.",
           width: 1080, height: 1440,
         },
       ],
+      night: [],
     },
   },
   {
@@ -94,8 +93,6 @@ export const travelerStories: TravelerStory[] = [
           alt: "Fernanda e André na ponte suspensa de Capilano, cercados pela mata.",
           width: 960, height: 1280,
         },
-      ],
-      night: [
         {
           file: "relatos/fernanda-andre-moraine-lake.webp",
           alt: "O casal diante do Moraine Lake, onde os picos nevados se refletem na água.",
@@ -107,6 +104,7 @@ export const travelerStories: TravelerStory[] = [
           width: 960, height: 1280,
         },
       ],
+      night: [],
     },
   },
   {
@@ -153,6 +151,11 @@ export const travelerStories: TravelerStory[] = [
     photos: {
       day: [
         {
+          file: "relatos/bernardo-mariana-noivado-ao-entardecer.webp",
+          alt: "Mariana mostra o anel de noivado enquanto o casal sorri junto ao mar ao entardecer.",
+          width: 1440, height: 1080,
+        },
+        {
           file: "relatos/bernardo-mariana-fontana-di-trevi.webp",
           alt: "Bernardo e Mariana em frente à Fontana di Trevi, em Roma.",
           width: 1080, height: 1440,
@@ -163,13 +166,7 @@ export const travelerStories: TravelerStory[] = [
           width: 1080, height: 1440,
         },
       ],
-      night: [
-        {
-          file: "relatos/bernardo-mariana-noivado-ao-entardecer.webp",
-          alt: "Mariana mostra o anel de noivado enquanto o casal sorri junto ao mar ao entardecer.",
-          width: 1440, height: 1080,
-        },
-      ],
+      night: [],
     },
   },
   {
@@ -184,13 +181,6 @@ export const travelerStories: TravelerStory[] = [
     photos: {
       day: [
         {
-          file: "relatos/mariana-mae-lagoa-e-dunas.webp",
-          alt: "Água azul de uma lagoa junto às dunas claras dos Lençóis Maranhenses.",
-          width: 1080, height: 1440,
-        },
-      ],
-      night: [
-        {
           file: "relatos/mariana-mae-cadeiras-ao-entardecer.webp",
           alt: "Mariana e a mãe, de costas em cadeiras de praia, veem o sol baixar sobre as dunas.",
           width: 1080, height: 1440,
@@ -200,7 +190,13 @@ export const travelerStories: TravelerStory[] = [
           alt: "O sol alaranjado aparece sobre a lagoa, com curvas de areia na margem.",
           width: 1080, height: 1440,
         },
+        {
+          file: "relatos/mariana-mae-lagoa-e-dunas.webp",
+          alt: "Água azul de uma lagoa junto às dunas claras dos Lençóis Maranhenses.",
+          width: 1080, height: 1440,
+        },
       ],
+      night: [],
     },
   },
   {
@@ -213,6 +209,16 @@ export const travelerStories: TravelerStory[] = [
     photos: {
       day: [
         {
+          file: "relatos/eshylla-praia-cancun.webp",
+          alt: "Eshylla junto ao letreiro de Cancún, com a praia e o mar ao fundo.",
+          width: 1080, height: 1440,
+        },
+        {
+          file: "relatos/eshylla-roma-coliseu.webp",
+          alt: "Eshylla em um mirante diante do Coliseu, em Roma.",
+          width: 1080, height: 1440,
+        },
+        {
           file: "relatos/eshylla-chichen-itza.webp",
           alt: "Eshylla diante da pirâmide de Chichén Itzá, no México.",
           width: 1080, height: 1440,
@@ -223,13 +229,54 @@ export const travelerStories: TravelerStory[] = [
           width: 1080, height: 1440,
         },
       ],
-      night: [
+      night: [],
+    },
+  },
+  {
+    id: "danielle",
+    destination: "Itália e Espanha",
+    traveler: "Danielle",
+    quote: [
+      "Fiz uma viagem entre amigas para Itália e Espanha no verão europeu e foi incrível! O roteiro, o suporte, as dicas de restaurantes e passeios, tudo foi pensado nos mínimos detalhes. De Barcelona à Costa Amalfitana, cada dia foi especial e a gente só precisou se preocupar em aproveitar. Vocês foram super atenciosos do início ao fim e isso fez toda a diferença. Já quero a próxima com a Rara!",
+    ],
+    photos: {
+      day: [
         {
-          file: "relatos/eshylla-cenote.webp",
-          alt: "Eshylla à beira de um cenote no México, com rochas sobre a água iluminada.",
+          file: "relatos/danielle-positano.webp",
+          alt: "Danielle entre vasos de cerâmica colorida, com as casas de Positano na encosta ao fundo.",
+          width: 1080, height: 1440,
+        },
+        {
+          file: "relatos/danielle-sagrada-familia.webp",
+          alt: "Danielle junto ao lago do parque, com as torres da Sagrada Família ao fundo, em Barcelona.",
           width: 1080, height: 1440,
         },
       ],
+      night: [],
+    },
+  },
+  {
+    id: "breno",
+    destination: "Mendoza",
+    traveler: "Breno",
+    quote: [
+      "Um sonho realizado, uma experiência incrível num lugar que nos fascina pela paisagem exuberante e a genialidade da fabricação de vinhos perfeitos.",
+      "Tal sonho não seria perfeito se não existisse a Rara por trás de todo o planejamento, desde o embarque, até o desembarque, construindo todos os roteiros com perfeição e maestria.",
+      "Aqui vai nosso agradecimento. Obrigado Rara turismo.",
+    ],
+    photos: {
+      day: [
+        {
+          file: "relatos/breno-represa-potrerillos.webp",
+          alt: "Breno e sua companheira abraçados diante da água azul e das montanhas da represa de Potrerillos.",
+          width: 1080, height: 1440,
+        },
+      ],
+      night: [],
     },
   },
 ];
+
+export function storiesForEdition(edition: "day" | "night") {
+  return travelerStories.filter(story => story.photos[edition].length > 0);
+}

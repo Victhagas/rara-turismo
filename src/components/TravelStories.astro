@@ -104,16 +104,19 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
   <div class="stories-shell camila-grid">
     <figure class="camila-portrait">
       <img
-        src={`${base}images/${night ? "cam-ponte" : "tulipas"}.webp`}
-        alt={night ? "Camila à beira de um rio, com uma ponte ao fundo" : "Camila entre tulipas vermelhas e amarelas em um dia de sol"}
-        width={night ? 440 : 900} height={night ? 513 : 1597}
+        src={`${base}images/${night ? "camila-ponte-iluminada" : "tulipas"}.webp`}
+        alt={night ? "Camila à beira do rio, com uma ponte iluminada ao fundo." : "Camila entre tulipas vermelhas e amarelas em um dia de sol"}
+        width={night ? 1120 : 900} height={night ? 1400 : 1597}
         loading="lazy" decoding="async"
       />
     </figure>
     <div class="camila-copy">
       <h2 id="camila-heading">Camila Carvalho</h2>
-      <p>Se você acompanha a Rara no Instagram, já conhece o rosto da Camila. É ela quem mostra os lugares por onde passa e conta como foi cada roteiro.</p>
-      <p>A conversa começa pelo que você quer fazer na viagem. A Camila ajuda a escolher onde ficar, a organizar os dias e segue por perto até a volta para casa.</p>
+      <p>A Rara Turismo é uma agência boutique especializada em viagens internacionais sob medida. Atende clientes que buscam experiências únicas e um atendimento próximo.</p>
+      <p>Cada roteiro é montado a partir do perfil, dos gostos e dos objetivos do viajante, com o apoio de fornecedores especializados no mundo inteiro.</p>
+      <p>O diferencial da Rara Turismo é unir curadoria personalizada e segurança. O cliente é acompanhado antes, durante e depois da viagem, com suporte emergencial 24h em qualquer destino.</p>
+      <p>A marca se sustenta em confiança, cuidado com os detalhes e um atendimento humano e acolhedor, conduzido pela fundadora, Camila, que também é o rosto da Rara nas redes sociais.</p>
+      <p>O conceito que resume a proposta da marca é: <em>o destino pode ser o mesmo, a experiência não.</em></p>
     </div>
   </div>
 </section>
@@ -205,9 +208,8 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
     bottom: clamp(0.85rem, 2.4vw, 1.45rem);
     color: #fffaf0;
     text-shadow: 0 1px 4px rgb(0 0 0 / 48%);
-    font: 520 clamp(1.7rem, 3.2vw, 2.6rem)/1.05 var(--hand);
-    transform: rotate(-2deg);
-    transform-origin: left bottom;
+    font: 500 clamp(1.25rem, 2.1vw, 1.85rem)/1.18 var(--body);
+    letter-spacing: -0.015em;
   }
   .story-note {
     max-width: 51ch;
@@ -231,7 +233,7 @@ const trips = experiences.map((experience) => ({ ...experience, scene: night ? e
   }
   .camila-portrait img { height: auto; border-radius: var(--radius); }
   :global([data-theme="day"]) .camila-portrait img { aspect-ratio: 4 / 5; object-fit: cover; object-position: center 73%; }
-  .camila-copy > p { margin-top: 1.2rem; max-width: 42ch; }
+  .camila-copy > p { margin-top: 1rem; }
   @media (max-width: 767px) {
     .story-postcard img { aspect-ratio: 1.36; }
     .story-note { padding-inline: 0.35rem; }
