@@ -21,8 +21,12 @@ npm run build
 npm run preview
 ```
 
-O Astro gera o site em `dist/`. A prévia inclui a diretiva `noindex` em `src/components/TravelPage.astro`. Na versão oficial, após a revisão, remova essa diretiva para permitir a indexação.
+O Astro gera o site em `dist/`. Sem `RARA_SITE_URL`, as páginas recebem `noindex`. A prévia do GitHub Pages usa `PUBLIC_GITHUB_PREVIEW=true` e sempre desativa a indexação.
 
-## Publicar no Cloudflare
+## Publicar na Cloudflare
 
-Na conta da Rara Turismo, use um projeto Workers com arquivos estáticos. O comando de build é `npm run build` e a pasta de saída é `dist`. O arquivo `wrangler.jsonc` também permite publicar pelo Wrangler autenticado na conta da empresa. A prévia não requer segredos nem serviços de backend.
+Na conta da Rara, use Workers com arquivos estáticos e Node 24. O `wrangler.jsonc` aponta para `dist/`. O comando de compilação é `npm run build` e o de publicação é `npx wrangler deploy`. Configure o domínio personalizado e verifique o HTTPS, incluindo o redirecionamento de `www` para o endereço principal.
+
+No ambiente oficial, defina `RARA_SITE_URL` com a origem HTTPS registrada pela agência e compile novamente. O build gera links canônicos, `sitemap.xml` e `robots.txt`. Confira a resposta HTTP das duas edições e dos créditos. A Cloudflare aplica a política de segurança de `public/_headers`. Para testar os cabeçalhos localmente, execute `npx wrangler dev --local` após a compilação.
+
+O site carrega scripts e estilos de arquivos locais. Ao atualizar o Astro ou o SVGO, confira se as versões transitivas já incluem as correções de `css-what` e `domutils` e revise as substituições temporárias de `svgo@4.1.0` em `package.json`. Rode `npm ci`, `npm audit` e as compilações de prévia e produção antes de publicar.

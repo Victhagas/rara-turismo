@@ -37,7 +37,7 @@ const openingStory = stories.find(story => story.id === preferredFirst) ?? stori
           <div class="album-photos" id={`fotos-${story.id}`}>
             {story.photos[edition].map(photo => (
               <a class="album-print" href={`${base}images/${photo.file}`} aria-label={`Ampliar foto. ${photo.alt}`}
-                style={`--print-ratio: ${photo.width / photo.height}`}>
+                data-format={photo.width > photo.height * 1.5 ? "wide" : photo.width > photo.height ? "landscape" : "portrait"}>
                 <img src={`${base}images/${photo.file}`} alt={photo.alt} width={photo.width} height={photo.height} loading="lazy" decoding="async" />
               </a>
             ))}
@@ -199,12 +199,15 @@ const openingStory = stories.find(story => story.id === preferredFirst) ?? stori
     gap: clamp(0.65rem, 1.4vw, 1.3rem); min-width: 0;
   }
   .album-print {
+    --print-ratio: 0.75;
     display: block; min-width: 0; max-width: 100%;
     width: calc(var(--print-height) * var(--print-ratio) + 2 * var(--mat));
     padding: var(--mat);
     background: #f8f3e8; box-shadow: 0 2px 7px rgb(20 27 27 / 15%);
     transform: rotate(-1.5deg); cursor: zoom-in;
   }
+  .album-print[data-format="landscape"] { --print-ratio: calc(4 / 3); }
+  .album-print[data-format="wide"] { --print-ratio: calc(16 / 9); }
   .album-print:nth-child(2) { transform: translateY(0.85rem) rotate(2deg); }
   .album-page:has(.photo-controls) .album-photos { flex-wrap: wrap; }
   .album-page:has(.photo-controls) .album-print { transform: rotate(-1deg); }
@@ -215,7 +218,7 @@ const openingStory = stories.find(story => story.id === preferredFirst) ?? stori
     font: 1.15rem var(--body); cursor: pointer;
   }
   .photo-controls button:hover { color: var(--ink); }
-  .album-print img { display: block; width: 100%; height: auto; aspect-ratio: var(--print-ratio); }
+  .album-print img { display: block; width: 100%; height: auto; }
   .album-page h3 {
     margin: 1.25rem 0 0; color: var(--accent); text-align: center;
     font: 500 clamp(1.15rem, 1.6vw, 1.45rem)/1.25 var(--body);

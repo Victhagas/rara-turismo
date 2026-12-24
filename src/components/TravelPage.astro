@@ -16,6 +16,9 @@ interface Props {
 
 const base = import.meta.env.BASE_URL;
 const review = import.meta.env.PUBLIC_GITHUB_PREVIEW === "true";
+const canonical = import.meta.env.PROD && !review && Astro.site
+  ? new URL(Astro.url.pathname, Astro.site)
+  : undefined;
 const night = Astro.props.edition === "night";
 const wordmark = `${base}brand/${night ? "logo-light" : "logo"}.svg?v=thorin`;
 const monogram = `${base}brand/monogram.svg?v=thorin`;
@@ -38,8 +41,10 @@ const destinations = night ? [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Roteiros sob medida, indicação de hotéis e apoio durante a viagem com a Rara Turismo." />
+    {canonical
+      ? <link rel="canonical" href={canonical.href} />
+      : <meta name="robots" content="noindex, nofollow" />}
+    <meta name="description" content="Viagens internacionais sob medida com a Rara Turismo. Roteiros personalizados, curadoria de hotéis e suporte emergencial 24h durante a viagem." />
     <title>{review ? (night ? "Prévia noturna | Rara Turismo" : "Prévia técnica | Rara Turismo") : "Rara Turismo | Viagens sob medida"}</title>
     <link rel="icon" type="image/svg+xml" href={monogram} />
   </head>

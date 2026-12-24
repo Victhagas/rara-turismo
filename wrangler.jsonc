@@ -2,5 +2,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rara-turismo",
   "compatibility_date": "2026-11-10",
+  "preview_urls": false,
   "assets": { "directory": "./dist" }
 }
