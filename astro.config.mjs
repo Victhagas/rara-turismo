@@ -3,7 +3,14 @@ import { defineConfig } from "astro/config";
 
 const [owner, repository] = process.env.GITHUB_REPOSITORY?.split("/") ?? [];
 const githubPreview = process.env.PUBLIC_GITHUB_PREVIEW === "true";
-const officialSite = githubPreview ? undefined : process.env.RARA_SITE_URL?.trim();
+const publishing = ["deploy", "versions upload"].includes(process.env.WRANGLER_COMMAND);
+const productionOrigin = "https://raraturismo.com.br";
+const configuredSite = process.env.RARA_SITE_URL?.trim();
+if (publishing && (githubPreview || (configuredSite && new URL(configuredSite).href !== productionOrigin + "/"))) {
+  throw new Error("Revise PUBLIC_GITHUB_PREVIEW e RARA_SITE_URL antes de publicar em raraturismo.com.br.");
+}
+const buildSite = publishing ? productionOrigin : configuredSite;
+const officialSite = githubPreview ? undefined : buildSite;
 
 if (officialSite) {
   const url = new URL(officialSite);

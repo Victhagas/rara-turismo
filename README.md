@@ -21,12 +21,14 @@ npm run build
 npm run preview
 ```
 
-O Astro gera o site em `dist/`. Sem `RARA_SITE_URL`, as páginas recebem `noindex`. A prévia do GitHub Pages usa `PUBLIC_GITHUB_PREVIEW=true` e sempre desativa a indexação.
+O Astro gera o site em `dist/`. Na compilação local com `npm run build`, as páginas recebem `noindex` se `RARA_SITE_URL` estiver ausente. A prévia do GitHub Pages usa `PUBLIC_GITHUB_PREVIEW=true` e sempre desativa a indexação.
 
 ## Publicar na Cloudflare
 
-Na conta da Rara, use Workers com arquivos estáticos e Node 24. O `wrangler.jsonc` aponta para `dist/`. O comando de compilação é `npm run build` e o de publicação é `npx wrangler deploy`. Configure o domínio personalizado e verifique o HTTPS, incluindo o redirecionamento de `www` para o endereço principal.
+Na conta da Rara, use Workers com arquivos estáticos e Node 24. O `wrangler.jsonc` configura os domínios `raraturismo.com.br` e `www.raraturismo.com.br`, sem endereços públicos em `workers.dev`. Antes da primeira publicação, confira os registros existentes e o DNSSEC ao ativar a zona na Cloudflare.
 
-No ambiente oficial, defina `RARA_SITE_URL` com a origem HTTPS registrada pela agência e compile novamente. O build gera links canônicos, `sitemap.xml` e `robots.txt`. Confira a resposta HTTP das duas edições e dos créditos. A Cloudflare aplica a política de segurança de `public/_headers`. Para testar os cabeçalhos localmente, execute `npx wrangler dev --local` após a compilação.
+Use `npx wrangler@4.177.0 deploy --dry-run` para simular e `npx wrangler@4.177.0 deploy` para publicar. O Wrangler chama `npm run build` e o Astro gera links canônicos, `sitemap.xml` e `robots.txt` para `https://raraturismo.com.br`. A publicação é interrompida se a opção de prévia estiver ativa ou se `RARA_SITE_URL` indicar outro endereço. Para testar os cabeçalhos de `public/_headers` localmente, defina `RARA_SITE_URL=https://raraturismo.com.br` e execute `npx wrangler@4.177.0 dev --local`.
+
+Com os certificados ativos, habilite **Always Use HTTPS** na zona e configure uma regra de redirecionamento 301 de `http*://www.raraturismo.com.br/*` para `https://raraturismo.com.br/${2}` com preservação da consulta. Confira o redirecionamento com `https://www.raraturismo.com.br/noite/?origem=teste` e teste a capa, a edição noturna e os créditos no domínio principal.
 
 O site carrega scripts e estilos de arquivos locais. Ao atualizar o Astro ou o SVGO, confira se as versões transitivas já incluem as correções de `css-what` e `domutils` e revise as substituições temporárias de `svgo@4.1.0` em `package.json`. Rode `npm ci`, `npm audit` e as compilações de prévia e produção antes de publicar.

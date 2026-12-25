@@ -2,6 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "rara-turismo",
   "compatibility_date": "2026-11-10",
+  "workers_dev": false,
   "preview_urls": false,
+  "routes": [
+    { "pattern": "raraturismo.com.br", "custom_domain": true },
+    { "pattern": "www.raraturismo.com.br", "custom_domain": true }
+  ],
+  "build": { "command": "npm run build" },
   "assets": { "directory": "./dist" }
 }
